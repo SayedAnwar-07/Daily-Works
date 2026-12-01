@@ -23,50 +23,51 @@ app.disable("x-powered-by");
 // TRUSTED FRONTEND ORIGINS
 // ==================================================
 
-// Supports multiple comma-separated frontend origins.
-// Example: http://localhost:5173,http://localhost:8081
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+const allowedOrigins = (
+  process.env.CLIENT_URL ||
+  "http://localhost:5173,https://daily-works-client.vercel.app"
+)
   .split(",")
   .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
+
+console.log("Allowed frontend origins:", allowedOrigins);
+
+// ==================================================
+// CORS CONFIGURATION
+// ==================================================
+
+// Register CORS before other middleware and API routes.
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    const normalizedOrigin = origin?.replace(/\/+$/, "");
+
+    if (!origin || allowedOrigins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
+    console.error("Blocked CORS origin:", origin);
+
+    return callback(new Error("Not allowed by CORS"));
+  },
+
+  credentials: true,
+
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+
+  // Let cors reflect the requested headers in preflight.
+  // This avoids accidentally blocking additional headers.
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
 
 // ==================================================
 // SECURITY MIDDLEWARE
 // ==================================================
 
 app.use(helmet());
-
-// ==================================================
-// CORS CONFIGURATION
-// ==================================================
-
-// CORS must be registered before Clerk middleware.
-// Requests without an Origin header are allowed for
-// native mobile applications and tools such as Postman.
-
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      const normalizedOrigin = origin?.replace(/\/+$/, "");
-
-      if (!origin || allowedOrigins.includes(normalizedOrigin)) {
-        return callback(null, true);
-      }
-
-      console.error(`Blocked CORS origin: ${origin}`);
-
-      return callback(new Error("Not allowed by CORS"));
-    },
-
-    credentials: true,
-
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-
-    allowedHeaders: ["Content-Type", "Authorization"],
-
-    optionsSuccessStatus: 204,
-  }),
-);
 
 // ==================================================
 // REQUEST BODY PARSING
@@ -84,11 +85,6 @@ app.use(
 // ==================================================
 // CLERK AUTHENTICATION
 // ==================================================
-
-// Verifies Clerk session tokens.
-// Only trusted frontend origins should be included
-// in authorizedParties. Never add the API URL here
-// just because it is the backend server address.
 
 app.use(
   clerkMiddleware({
@@ -117,7 +113,6 @@ app.use("/api", apiLimiter);
 
 // ==================================================
 // ROOT ENDPOINT
-// GET /
 // ==================================================
 
 app.get("/", (req, res) => {
@@ -129,7 +124,6 @@ app.get("/", (req, res) => {
 
 // ==================================================
 // HEALTH CHECK
-// GET /api/health
 // ==================================================
 
 app.get("/api/health", (req, res) => {
@@ -144,16 +138,12 @@ app.get("/api/health", (req, res) => {
 // API ROUTES
 // ==================================================
 
-// Authentication and user management
 app.use("/api/auth", userRouter);
 
-// Task management
 app.use("/api/tasks", taskRouter);
 
-// Notes management
 app.use("/api/notes", noteRouter);
 
-// Dashboard and productivity statistics
 app.use("/api/dashboard", dashboardRouter);
 
 // ==================================================
