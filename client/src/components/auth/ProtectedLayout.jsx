@@ -1,19 +1,16 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import AppLayout from "@/components/layout/AppLayout";
+import WaterFillLoader from "@/components/common/WaterFillLoader";
+
 export default function ProtectedLayout() {
   const { isLoading, isAuthenticated, error } = useCurrentUser();
-  if (isLoading)
-    return (
-      <div className="grid min-h-screen place-items-center bg-[#f5f5ef] text-sm text-[#777b6a]">
-        Preparing your workspace…
-      </div>
-    );
-  if (!isAuthenticated)
-    return (
-      <Navigate to="/sign-in" replace state={{ from: location.pathname }} />
-    );
-  if (error)
+
+  if (isLoading) {
+    return <WaterFillLoader />;
+  }
+
+  if (error) {
     return (
       <div className="grid min-h-screen place-items-center p-6 text-center">
         <div>
@@ -22,5 +19,17 @@ export default function ProtectedLayout() {
         </div>
       </div>
     );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <Navigate
+        to="/sign-in"
+        replace
+        state={{ from: window.location.pathname }}
+      />
+    );
+  }
+
   return <AppLayout />;
 }

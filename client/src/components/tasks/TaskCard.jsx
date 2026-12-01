@@ -20,15 +20,15 @@ import { formatDate, formatTime, formatDuration } from "@/lib/utils";
 // ============================================
 
 const statusStyles = {
-  completed: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  completed: "border-emerald-200 bg-emerald-600 text-white",
 
-  running: "border-blue-200 bg-blue-50 text-blue-700",
+  running: "border-blue-200 bg-blue-500 text-white",
 
-  scheduled: "border-slate-200 bg-slate-50 text-slate-600",
+  scheduled: "border-slate-200 bg-gray-600 text-white",
 
-  paused: "border-violet-200 bg-violet-50 text-violet-700",
+  paused: "border-violet-200 bg-violet-600 text-white",
 
-  delayed: "border-orange-200 bg-orange-50 text-orange-700",
+  delayed: "border-orange-200 bg-orange-600 text-white",
 };
 
 const statusLabels = {
@@ -52,10 +52,13 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
   return (
     <article
       className="
-      group w-full rounded-md border border-border
-      bg-card p-4 transition-colors duration-200
-      hover:border-[#aab794] sm:p-5
-    "
+        group w-full rounded-md border
+        bg-card p-4 sm:p-5
+        shadow-sm
+        transition-all duration-300 ease-in-out
+        hover:border-[#a4ff13]
+        hover:shadow-lg
+      "
     >
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
         {/* =====================================
@@ -64,18 +67,18 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
 
         <div className="min-w-0 flex-1">
           {/* TITLE + STATUS */}
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="break-words text-sm font-semibold tracking-tight text-foreground sm:text-base">
+          <div className="mb-3 flex flex-col gap-2 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start lg:flex lg:flex-row lg:flex-wrap lg:items-center lg:gap-3">
+            <h3 className="min-w-0 break-words text-sm font-semibold tracking-tight text-foreground sm:text-base">
               {task.title}
             </h3>
 
             <Badge
               variant="outline"
               className={`
-                rounded-md px-2 py-0.5 text-[11px]
-                font-medium shadow-none
-                ${statusStyles[task.status] || statusStyles.scheduled}
-              `}
+              w-fit shrink-0 rounded-md px-2 py-0.5 text-[11px]
+              font-medium shadow-none
+              ${statusStyles[task.status] || statusStyles.scheduled}
+            `}
             >
               {statusLabels[task.status] || task.status}
             </Badge>
@@ -83,7 +86,7 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
 
           {/* DESCRIPTION */}
           {task.description && (
-            <p className="mt-2 max-w-3xl whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-2 max-w-4xl whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
               {task.description}
             </p>
           )}
