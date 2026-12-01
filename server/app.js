@@ -37,13 +37,16 @@ console.log("Allowed frontend origins:", allowedOrigins);
 // CORS CONFIGURATION
 // ==================================================
 
-// Register CORS before other middleware and API routes.
-
 const corsOptions = {
   origin: (origin, callback) => {
-    const normalizedOrigin = origin?.replace(/\/+$/, "");
+    // Allow requests without Origin (Postman, server-to-server)
+    if (!origin) {
+      return callback(null, true);
+    }
 
-    if (!origin || allowedOrigins.includes(normalizedOrigin)) {
+    const normalizedOrigin = origin.replace(/\/+$/, "");
+
+    if (allowedOrigins.includes(normalizedOrigin)) {
       return callback(null, true);
     }
 
@@ -56,12 +59,19 @@ const corsOptions = {
 
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 
-  // Let cors reflect the requested headers in preflight.
-  // This avoids accidentally blocking additional headers.
+  // Reflect requested headers during preflight.
+  allowedHeaders: ["Content-Type", "Authorization"],
+
   optionsSuccessStatus: 204,
 };
 
+// IMPORTANT:
+// Register CORS before Helmet, Clerk and API routes.
+
 app.use(cors(corsOptions));
+
+// Explicit preflight handling
+app.options(/.*/, cors(corsOptions));
 
 // ==================================================
 // SECURITY MIDDLEWARE
@@ -98,9 +108,11 @@ app.use(
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
+
   limit: 100,
 
   standardHeaders: "draft-8",
+
   legacyHeaders: false,
 
   message: {
@@ -154,6 +166,7 @@ app.use((req, res) => {
   return res.status(404).json({
     success: false,
     message: "API route not found",
+    path: req.originalUrl,
   });
 });
 
