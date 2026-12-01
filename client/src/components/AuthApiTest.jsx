@@ -12,7 +12,7 @@ export default function AuthApiTest() {
     setResult(null);
 
     try {
-      const response = await api.get("/auth/protected-test");
+      const response = await api.get("/auth/me");
 
       setResult({
         status: response.status,
@@ -31,7 +31,7 @@ export default function AuthApiTest() {
   };
 
   return (
-    <div className="mx-auto mt-8 max-w-xl rounded-md border bg-card p-5">
+    <div className="mx-auto mt-8 max-w-xl w-fullmd border bg-card p-5">
       <h2 className="text-lg font-semibold">Clerk API Connection Test</h2>
 
       <p className="mt-2 text-sm text-muted-foreground">
@@ -42,13 +42,13 @@ export default function AuthApiTest() {
         type="button"
         onClick={testAuthentication}
         disabled={loading}
-        className="mt-5 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-5 w-fullmd bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? "Testing..." : "Test Authentication"}
       </button>
 
       {result && (
-        <div className="mt-5 rounded-md border bg-muted/40 p-4">
+        <div className="mt-5 w-fullmd border bg-muted/40 p-4">
           <p className="mb-2 text-sm font-semibold">
             HTTP Status: {result.status}
           </p>

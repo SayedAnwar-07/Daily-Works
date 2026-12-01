@@ -13,7 +13,7 @@ export default function NotFoundPage() {
       </p>
       <Link
         to="/"
-        className="mt-6 inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+        className="mt-6 inline-flex items-center gap-2 w-fullmd border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
       >
         <ArrowLeft className="size-4" /> Back to home
       </Link>

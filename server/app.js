@@ -3,53 +3,110 @@ import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 
-import { clerkMiddleware, getAuth } from "@clerk/express";
-import { requireClerkAuth } from "./middleware/clerkAuth.js";
+import { clerkMiddleware } from "@clerk/express";
 
-import userRouter from "./routes/clerk/user.route.js";
+// Import API routes
+import userRouter from "./routes/user.route.js";
+import taskRouter from "./routes/task.route.js";
+import noteRouter from "./routes/note.route.js";
+import dashboardRouter from "./routes/dashboard.route.js";
 
 const app = express();
 
-// Clerk authentication middleware
-app.use(
-  clerkMiddleware({
-    authorizedParties: [process.env.CLIENT_URL],
-  }),
-);
+// ==================================================
+// APPLICATION CONFIGURATION
+// ==================================================
 
-// Security
 app.disable("x-powered-by");
-app.use(helmet());
 
-// CORS
+// ==================================================
+// TRUSTED FRONTEND ORIGINS
+// ==================================================
+
+// Supports multiple comma-separated frontend origins.
+// Example: http://localhost:5173,http://localhost:8081
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
-  .map((url) => url.trim());
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+// ==================================================
+// SECURITY MIDDLEWARE
+// ==================================================
+
+app.use(helmet());
+
+// ==================================================
+// CORS CONFIGURATION
+// ==================================================
+
+// CORS must be registered before Clerk middleware.
+// Requests without an Origin header are allowed for
+// native mobile applications and tools such as Postman.
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      const normalizedOrigin = origin?.replace(/\/+$/, "");
+
+      if (!origin || allowedOrigins.includes(normalizedOrigin)) {
         return callback(null, true);
       }
 
+      console.error(`Blocked CORS origin: ${origin}`);
+
       return callback(new Error("Not allowed by CORS"));
     },
+
     credentials: true,
+
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+
+    allowedHeaders: ["Content-Type", "Authorization"],
+
+    optionsSuccessStatus: 204,
   }),
 );
 
-// Body Parser
-app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+// ==================================================
+// REQUEST BODY PARSING
+// ==================================================
 
-// API Rate Limiting
+app.use(express.json({ limit: "1mb" }));
+
+app.use(
+  express.urlencoded({
+    extended: true,
+    limit: "1mb",
+  }),
+);
+
+// ==================================================
+// CLERK AUTHENTICATION
+// ==================================================
+
+// Verifies Clerk session tokens.
+// Only trusted frontend origins should be included
+// in authorizedParties. Never add the API URL here
+// just because it is the backend server address.
+
+app.use(
+  clerkMiddleware({
+    authorizedParties: allowedOrigins,
+  }),
+);
+
+// ==================================================
+// API RATE LIMITING
+// ==================================================
+
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
+
   standardHeaders: "draft-8",
   legacyHeaders: false,
+
   message: {
     success: false,
     message: "Too many requests. Please try again later.",
@@ -58,46 +115,85 @@ const apiLimiter = rateLimit({
 
 app.use("/api", apiLimiter);
 
-// Root Route
+// ==================================================
+// ROOT ENDPOINT
+// GET /
+// ==================================================
+
 app.get("/", (req, res) => {
-  res.status(200).json({
+  return res.status(200).json({
     success: true,
     message: "Daily Life Track API is running!",
   });
 });
 
-// Health Check
+// ==================================================
+// HEALTH CHECK
+// GET /api/health
+// ==================================================
+
 app.get("/api/health", (req, res) => {
-  res.status(200).json({
+  return res.status(200).json({
     success: true,
     message: "Server is healthy",
     timestamp: new Date().toISOString(),
   });
 });
 
+// ==================================================
+// API ROUTES
+// ==================================================
+
+// Authentication and user management
 app.use("/api/auth", userRouter);
 
-// 404 Handler
+// Task management
+app.use("/api/tasks", taskRouter);
+
+// Notes management
+app.use("/api/notes", noteRouter);
+
+// Dashboard and productivity statistics
+app.use("/api/dashboard", dashboardRouter);
+
+// ==================================================
+// 404 - ROUTE NOT FOUND
+// ==================================================
+
 app.use((req, res) => {
-  res.status(404).json({
+  return res.status(404).json({
     success: false,
     message: "API route not found",
   });
 });
 
-// Global Error Handler
+// ==================================================
+// GLOBAL ERROR HANDLER
+// ==================================================
+
 app.use((err, req, res, next) => {
-  console.error(err);
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  console.error("API Error:", err);
 
   const statusCode = err.statusCode || err.status || 500;
 
-  res.status(statusCode).json({
+  const isClientError = statusCode >= 400 && statusCode < 500;
+
+  return res.status(statusCode).json({
     success: false,
+
     message:
-      process.env.NODE_ENV === "production"
-        ? "Internal server error"
-        : err.message || "Something went wrong",
+      isClientError || process.env.NODE_ENV !== "production"
+        ? err.message || "Something went wrong"
+        : "Internal server error",
   });
 });
+
+// ==================================================
+// EXPORT APPLICATION
+// ==================================================
 
 export default app;

@@ -1,6 +1,8 @@
 import { ClerkProvider } from "@clerk/react";
 import { Outlet, useNavigate } from "react-router-dom";
 
+import AuthProvider from "@/components/auth/AuthProvider";
+
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 if (!PUBLISHABLE_KEY) {
@@ -21,7 +23,9 @@ export default function MainLayout() {
       signUpFallbackRedirectUrl="/"
       afterSignOutUrl="/"
     >
-      <Outlet />
+      <AuthProvider>
+        <Outlet />
+      </AuthProvider>
     </ClerkProvider>
   );
 }
