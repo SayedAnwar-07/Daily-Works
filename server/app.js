@@ -5,6 +5,8 @@ import rateLimit from "express-rate-limit";
 
 import { clerkMiddleware } from "@clerk/express";
 
+import connectDB from "./config/db.js";
+
 // Import API routes
 import userRouter from "./routes/user.route.js";
 import taskRouter from "./routes/task.route.js";
@@ -144,6 +146,19 @@ app.get("/api/health", (req, res) => {
     message: "Server is healthy",
     timestamp: new Date().toISOString(),
   });
+});
+
+// ==================================================
+// DATABASE CONNECTION
+// ==================================================
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 // ==================================================

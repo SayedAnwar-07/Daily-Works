@@ -1,23 +1,39 @@
 import mongoose from "mongoose";
 
+let connectionPromise = null;
+
 const connectDB = async () => {
-  try {
-    const DATABASE_URL = process.env.DATABASE_URL;
-
-    if (!DATABASE_URL) {
-      throw new Error("DATABASE_URL is missing in environment variables.");
+  if (mongoose.connection.readyState === 1) {
+    if (mongoose.connection.readyState === 0) {
+      connectionPromise = null;
     }
-
-    await mongoose.connect(DATABASE_URL, {
-      dbName: process.env.DB_NAME || "daily-life-track",
-      serverSelectionTimeoutMS: 10000,
-    });
-
-    console.log(`MongoDB Connected: ${mongoose.connection.host}`);
-  } catch (error) {
-    console.error("MongoDB Connection Failed:", error.message);
-    process.exit(1);
+    return mongoose.connection;
   }
+
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is missing in environment variables.");
+  }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose
+      .connect(process.env.DATABASE_URL, {
+        dbName: process.env.DB_NAME || "daily-life-track",
+        serverSelectionTimeoutMS: 10000,
+        maxPoolSize: 10,
+        minPoolSize: 0,
+      })
+      .then(() => {
+        console.log(`MongoDB Connected: ${mongoose.connection.host}`);
+        return mongoose.connection;
+      })
+      .catch((error) => {
+        connectionPromise = null;
+        console.error("MongoDB Connection Failed:", error.message);
+        throw error;
+      });
+  }
+
+  return connectionPromise;
 };
 
 export default connectDB;
