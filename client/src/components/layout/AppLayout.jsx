@@ -391,7 +391,6 @@ export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const { user } = useCurrentUser();
-  console.log(user);
   const location = useLocation();
 
   const page =
