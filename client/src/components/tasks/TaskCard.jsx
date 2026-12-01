@@ -12,8 +12,20 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 import { formatDate, formatTime, formatDuration } from "@/lib/utils";
+import { useState } from "react";
 
 // ============================================
 // STATUS CONFIGURATION
@@ -22,11 +34,11 @@ import { formatDate, formatTime, formatDuration } from "@/lib/utils";
 const statusStyles = {
   completed: "border-emerald-200 bg-emerald-600 text-white",
 
-  running: "border-blue-200 bg-blue-500 text-white",
+  running: "border-blue-200 bg-blue-700 text-white",
 
-  scheduled: "border-slate-200 bg-gray-600 text-white",
+  scheduled: "border-slate-200 bg-slate-600 text-white",
 
-  paused: "border-violet-200 bg-violet-600 text-white",
+  paused: "border-amber-200 bg-amber-500 text-white",
 
   delayed: "border-orange-200 bg-orange-600 text-white",
 };
@@ -48,6 +60,8 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
 
   const isCompleted = task.status === "completed";
   const isRunning = task.status === "running";
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
     <article
@@ -208,17 +222,49 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
             <Pencil size={14} />
           </Button>
 
-          {/* DELETE */}
-          <Button
-            size="icon"
-            variant="outline"
-            className="size-8 rounded-md border-red-200 text-red-600 shadow-none hover:border-red-300 hover:bg-red-50 hover:text-red-700"
-            onClick={() => onAction(task, "delete")}
-            title="Delete task"
-            aria-label="Delete task"
-          >
-            <Trash2 size={14} />
-          </Button>
+          {/* DELETE CONFIRMATION */}
+          <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+            <AlertDialogTrigger asChild>
+              <Button
+                size="icon"
+                variant="outline"
+                className="size-8 rounded-md border-red-200 text-red-600 shadow-none transition-all duration-200 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                title="Delete task"
+                aria-label="Delete task"
+              >
+                <Trash2 size={14} />
+              </Button>
+            </AlertDialogTrigger>
+
+            <AlertDialogContent className="max-w-[400px] rounded-lg">
+              <AlertDialogHeader>
+                <AlertDialogTitle className="flex items-center gap-2">
+                  <Trash2 size={18} className="text-red-600" />
+                  Delete this task?
+                </AlertDialogTitle>
+
+                <AlertDialogDescription className="break-words">
+                  Are you sure you want to delete{" "}
+                  <span className="font-semibold text-foreground">
+                    "{task.title}"
+                  </span>
+                  ? This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+
+              <AlertDialogFooter className="gap-2">
+                <AlertDialogCancel className="mt-0">Cancel</AlertDialogCancel>
+
+                <AlertDialogAction
+                  className="bg-red-600 text-white hover:bg-red-700 focus:ring-red-600"
+                  onClick={() => onAction(task, "delete")}
+                >
+                  <Trash2 size={14} className="mr-2" />
+                  Delete task
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </div>
     </article>

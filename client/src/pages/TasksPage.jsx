@@ -21,6 +21,14 @@ import { formatDate, formatTime } from "@/lib/utils";
 
 const PAGE_SIZE = 8;
 
+const STATUS_PRIORITY = {
+  running: 1, // Ongoing
+  paused: 2, // Paused
+  scheduled: 3, // Pending
+  completed: 4, // Completed
+  delayed: 5, // Rescheduled
+};
+
 // ============================================
 // HELPERS
 // ============================================
@@ -114,14 +122,22 @@ export default function TasksPage() {
   const filteredTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return tasks.filter((task) => {
-      return (
-        !query ||
-        `${task.title || ""} ${task.description || ""}`
-          .toLowerCase()
-          .includes(query)
-      );
-    });
+    return tasks
+      .filter((task) => {
+        return (
+          !query ||
+          `${task.title || ""} ${task.description || ""}`
+            .toLowerCase()
+            .includes(query)
+        );
+      })
+      .sort((a, b) => {
+        const priorityA = STATUS_PRIORITY[a.status?.toLowerCase()] ?? 99;
+
+        const priorityB = STATUS_PRIORITY[b.status?.toLowerCase()] ?? 99;
+
+        return priorityA - priorityB;
+      });
   }, [tasks, search]);
 
   // Reset pagination when search/status changes
@@ -158,10 +174,6 @@ export default function TasksPage() {
   const action = async (task, kind) => {
     try {
       if (kind === "delete") {
-        if (!window.confirm(`Delete "${task.title}"?`)) {
-          return;
-        }
-
         await api.delete(`/tasks/${task._id}`);
       } else {
         await api.patch(`/tasks/${task._id}/${kind}`);
