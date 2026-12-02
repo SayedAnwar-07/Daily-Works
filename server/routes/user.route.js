@@ -10,13 +10,13 @@ import {
 
 const router = Router();
 
-// Synchronize Clerk user with MongoDB
-router.post("/sync", requireClerkAuth, syncClerkUser);
+// Register new application user
+router.post("/register", requireClerkAuth, syncClerkUser);
 
-// Get currently authenticated MongoDB user
+// Get existing application user
 router.get("/me", requireClerkAuth, getCurrentUser);
 
-// Protected authentication test
+// Authentication test
 router.get("/protected-test", requireClerkAuth, (req, res) => {
   const { userId } = getAuth(req);
 

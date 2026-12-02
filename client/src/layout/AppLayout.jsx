@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -343,6 +343,22 @@ function SidebarContent({ user, onNavigate }) {
                   <Sparkles size={15} />
                   <span>Daily Life Track</span>
                 </div>
+
+                <div className="my-1 border-t border-[#eeeeea]" />
+
+                <Link
+                  to="/profile"
+                  onClick={() => setProfileMenuOpen(false)}
+                  className="
+                      flex w-full items-center gap-2.5
+                      rounded-md px-3 py-2.5
+                      text-xs font-medium text-[#55594c]
+                      hover:bg-[#eef0e2]
+                    "
+                >
+                  <UserRound size={15} />
+                  Edit Profile
+                </Link>
 
                 <div className="my-1 border-t border-[#eeeeea]" />
 

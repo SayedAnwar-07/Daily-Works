@@ -3,7 +3,12 @@ import { SignUp } from "@clerk/react";
 export default function SignUpPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
-      <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" />
+      <SignUp
+        routing="path"
+        path="/sign-up"
+        signInUrl="/sign-in"
+        forceRedirectUrl="/complete-registration"
+      />
     </main>
   );
 }

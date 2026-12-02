@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { requireClerkAuth } from "../middleware/clerkAuth.js";
+import { requireRegisteredUser } from "../middleware/requireRegisteredUser.js";
 
 import {
   createNote,
@@ -12,8 +13,8 @@ import {
 
 const router = Router();
 
-// All note routes require authentication
-router.use(requireClerkAuth);
+// All note routes require authentication and registration
+router.use(requireClerkAuth, requireRegisteredUser);
 
 // Create and get all notes
 router.route("/").get(getNotes).post(createNote);

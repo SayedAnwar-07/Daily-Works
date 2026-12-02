@@ -211,16 +211,18 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
           )}
 
           {/* EDIT */}
-          <Button
-            size="icon"
-            variant="outline"
-            className="size-8 rounded-md shadow-none"
-            onClick={() => onEdit(task)}
-            title="Edit task"
-            aria-label="Edit task"
-          >
-            <Pencil size={14} />
-          </Button>
+          {!isCompleted && (
+            <Button
+              size="icon"
+              variant="outline"
+              className="size-8 rounded-md shadow-none"
+              onClick={() => onEdit(task)}
+              title="Edit task"
+              aria-label="Edit task"
+            >
+              <Pencil size={14} />
+            </Button>
+          )}
 
           {/* DELETE CONFIRMATION */}
           <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
