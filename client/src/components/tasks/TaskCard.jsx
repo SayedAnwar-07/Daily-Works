@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import { formatDate, formatTime, formatDuration } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 
 // ============================================
 // STATUS CONFIGURATION
@@ -62,6 +62,23 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
   const isRunning = task.status === "running";
 
   const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const [expanded, setExpanded] = useState(false);
+  const [isClamped, setIsClamped] = useState(false);
+  const descRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const el = descRef.current;
+    if (!el || expanded) return;
+
+    const check = () => setIsClamped(el.scrollHeight > el.clientHeight + 1);
+    check();
+
+    // Re-check when the width changes (rotate phone, resize window)
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [task.description, expanded]);
 
   return (
     <article
@@ -100,9 +117,26 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
 
           {/* DESCRIPTION */}
           {task.description && (
-            <p className="mt-2 max-w-4xl whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
-              {task.description}
-            </p>
+            <div className="mt-2 max-w-4xl">
+              <p
+                ref={descRef}
+                className={`whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground ${
+                  expanded ? "" : "line-clamp-2"
+                }`}
+              >
+                {task.description}
+              </p>
+
+              {(isClamped || expanded) && (
+                <button
+                  type="button"
+                  onClick={() => setExpanded((prev) => !prev)}
+                  className="mt-1 text-xs font-medium text-blue-600 hover:underline focus:outline-none"
+                >
+                  {expanded ? "See less" : "See full"}
+                </button>
+              )}
+            </div>
           )}
 
           {/* TASK METADATA */}
