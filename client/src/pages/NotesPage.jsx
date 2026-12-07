@@ -212,7 +212,7 @@ export default function NotesPage() {
                 {note.title || "Untitled note"}
               </h3>
 
-              <p className="mt-2 flex-1 whitespace-pre-wrap break-words text-sm leading-6 text-[#777a70]">
+              <p className="mt-2 flex-1 whitespace-pre-wrap wrap-break-word text-sm leading-6 text-[#777a70]">
                 {note.content}
               </p>
 

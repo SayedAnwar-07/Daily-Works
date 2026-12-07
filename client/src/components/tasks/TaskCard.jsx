@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,18 +28,15 @@ import { useState, useRef, useLayoutEffect } from "react";
 
 // ============================================
 // STATUS CONFIGURATION
+// Uses the status-* utilities from your theme CSS
 // ============================================
 
-const statusStyles = {
-  completed: "border-emerald-200 bg-emerald-600 text-white",
-
-  running: "border-blue-200 bg-blue-700 text-white",
-
-  scheduled: "border-slate-200 bg-slate-600 text-white",
-
-  paused: "border-amber-200 bg-amber-500 text-white",
-
-  delayed: "border-orange-200 bg-orange-600 text-white",
+const statusClass = {
+  completed: "status-completed",
+  running: "status-ongoing",
+  scheduled: "status-pending",
+  paused: "status-paused",
+  delayed: "status-rescheduled",
 };
 
 const statusLabels = {
@@ -74,22 +70,29 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
     const check = () => setIsClamped(el.scrollHeight > el.clientHeight + 1);
     check();
 
-    // Re-check when the width changes (rotate phone, resize window)
     const observer = new ResizeObserver(check);
     observer.observe(el);
     return () => observer.disconnect();
   }, [task.description, expanded]);
 
+  // A running task becomes the black "hero" card, like Quick Shop in the design.
+  // Everything else stays a quiet white card.
+  const subtle = isRunning ? "text-white/60" : "text-muted-foreground";
+  const iconBtn = isRunning
+    ? "size-9 rounded-full border-0 bg-white/10 text-white shadow-none hover:bg-white/20 hover:text-white"
+    : "size-9 rounded-full border-0 bg-secondary text-secondary-foreground shadow-none hover:bg-accent hover:text-accent-foreground";
+
   return (
     <article
-      className="
-        group w-full rounded-md border
-        bg-card p-4 sm:p-5
-        shadow-sm
-        transition-all duration-300 ease-in-out
-        hover:border-[#a4ff13]
-        hover:shadow-lg
-      "
+      className={`
+        group w-full rounded-xl border p-4 sm:p-5
+        transition-[box-shadow,border-color] duration-200
+        ${
+          isRunning
+            ? "border-transparent bg-ink text-white shadow-card"
+            : "border-border bg-card text-card-foreground shadow-soft hover:border-brand hover:shadow-hover"
+        }
+      `}
     >
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
         {/* =====================================
@@ -99,20 +102,24 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
         <div className="min-w-0 flex-1">
           {/* TITLE + STATUS */}
           <div className="mb-3 flex flex-col gap-2 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start lg:flex lg:flex-row lg:flex-wrap lg:items-center lg:gap-3">
-            <h3 className="min-w-0 break-words text-sm font-semibold tracking-tight text-foreground sm:text-base">
+            <h3
+              className={`min-w-0 wrap-break-word text-base font-semibold ${
+                isRunning ? "text-white" : "text-foreground"
+              }`}
+            >
               {task.title}
             </h3>
 
-            <Badge
-              variant="outline"
+            <span
               className={`
-              w-fit shrink-0 rounded-md px-2 py-0.5 text-[11px]
-              font-medium shadow-none
-              ${statusStyles[task.status] || statusStyles.scheduled}
-            `}
+                inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full
+                px-2.5 py-1 text-[11px] font-semibold
+                ${isRunning ? "bg-brand text-ink" : statusClass[task.status] || statusClass.scheduled}
+              `}
             >
+              <span className="size-1.5 rounded-full bg-current" />
               {statusLabels[task.status] || task.status}
-            </Badge>
+            </span>
           </div>
 
           {/* DESCRIPTION */}
@@ -120,7 +127,7 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
             <div className="mt-2 max-w-4xl">
               <p
                 ref={descRef}
-                className={`whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground ${
+                className={`whitespace-pre-wrap wrap-break-word text-sm leading-relaxed ${subtle} ${
                   expanded ? "" : "line-clamp-2"
                 }`}
               >
@@ -131,7 +138,9 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
                 <button
                   type="button"
                   onClick={() => setExpanded((prev) => !prev)}
-                  className="mt-1 text-xs font-medium text-blue-600 hover:underline focus:outline-none"
+                  className={`mt-1 rounded text-xs font-semibold hover:underline ${
+                    isRunning ? "text-brand" : "text-brand-dark"
+                  }`}
                 >
                   {expanded ? "See less" : "See full"}
                 </button>
@@ -143,9 +152,8 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
             {scheduledTime ? (
               <>
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <div className={`flex items-center gap-1.5 text-xs ${subtle}`}>
                   <CalendarDays size={14} className="shrink-0" />
-
                   <span>
                     {formatDate(scheduledTime, {
                       weekday: "short",
@@ -156,20 +164,19 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <div className={`flex items-center gap-1.5 text-xs ${subtle}`}>
                   <Clock size={14} className="shrink-0" />
-
                   <span>{formatTime(scheduledTime)}</span>
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <div className={`flex items-center gap-1.5 text-xs ${subtle}`}>
                 <CalendarDays size={14} />
                 <span>No fixed schedule</span>
               </div>
             )}
 
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <div className={`flex items-center gap-1.5 text-xs ${subtle}`}>
               <Timer size={14} />
               <span>{formatDuration(task.totalDurationSeconds)}</span>
             </div>
@@ -177,7 +184,7 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
 
           {/* RESCHEDULE INDICATOR */}
           {task.delayedUntil && (
-            <div className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-orange-200 bg-orange-50 px-2 py-1 text-[11px] font-medium text-orange-700">
+            <div className="status-rescheduled mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold">
               <CalendarClock size={13} />
               Rescheduled
             </div>
@@ -189,18 +196,17 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
         ===================================== */}
 
         <div
-          className="
-          flex flex-wrap items-center gap-1.5
-          border-t border-border pt-3
-          lg:justify-end lg:border-t-0 lg:pt-0
-        "
+          className={`
+            flex flex-wrap items-center gap-2 border-t pt-3
+            lg:justify-end lg:border-t-0 lg:pt-0
+            ${isRunning ? "border-white/10" : "border-border"}
+          `}
         >
           {/* START / PAUSE */}
           {isRunning ? (
             <Button
               size="sm"
-              variant="outline"
-              className="h-8 rounded-md border-blue-200 px-3 text-xs font-medium text-blue-700 hover:bg-blue-50"
+              className="h-9 rounded-full border border-white/25 bg-transparent px-4 text-xs font-semibold text-white shadow-none hover:bg-white/10"
               onClick={() => onAction(task, "pause")}
             >
               <Pause size={13} />
@@ -209,7 +215,7 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
           ) : !isCompleted ? (
             <Button
               size="sm"
-              className="h-8 rounded-md bg-[#647746] px-3 text-xs font-medium text-white shadow-none hover:bg-[#53643a]"
+              className="h-9 rounded-full bg-brand px-4 text-xs font-semibold text-ink shadow-none hover:bg-brand-hover"
               onClick={() => onAction(task, "start")}
             >
               <Play size={13} />
@@ -222,7 +228,11 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
             <Button
               size="sm"
               variant="outline"
-              className="h-8 rounded-md px-3 text-xs font-medium shadow-none"
+              className={
+                isRunning
+                  ? "h-9 rounded-full border-transparent bg-brand px-4 text-xs font-semibold text-ink shadow-none hover:bg-brand-hover hover:text-ink"
+                  : "h-9 rounded-full px-4 text-xs font-semibold shadow-none"
+              }
               onClick={() => onAction(task, "complete")}
             >
               <Check size={13} />
@@ -235,12 +245,12 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
             <Button
               size="icon"
               variant="outline"
-              className="size-8 rounded-md shadow-none"
+              className={iconBtn}
               onClick={() => onReschedule(task)}
               title="Reschedule task"
               aria-label="Reschedule task"
             >
-              <CalendarClock size={14} />
+              <CalendarClock size={15} />
             </Button>
           )}
 
@@ -249,12 +259,12 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
             <Button
               size="icon"
               variant="outline"
-              className="size-8 rounded-md shadow-none"
+              className={iconBtn}
               onClick={() => onEdit(task)}
               title="Edit task"
               aria-label="Edit task"
             >
-              <Pencil size={14} />
+              <Pencil size={15} />
             </Button>
           )}
 
@@ -264,22 +274,28 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
               <Button
                 size="icon"
                 variant="outline"
-                className="size-8 rounded-md border-red-200 text-red-600 shadow-none transition-all duration-200 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                className={`size-9 rounded-full border-0 shadow-none transition-colors ${
+                  isRunning
+                    ? "bg-white/10 text-destructive hover:bg-destructive hover:text-white"
+                    : "bg-secondary text-destructive hover:bg-destructive hover:text-white"
+                }`}
                 title="Delete task"
                 aria-label="Delete task"
               >
-                <Trash2 size={14} />
+                <Trash2 size={15} />
               </Button>
             </AlertDialogTrigger>
 
-            <AlertDialogContent className="max-w-[400px] rounded-lg">
+            <AlertDialogContent className="max-w-100 rounded-2xl">
               <AlertDialogHeader>
                 <AlertDialogTitle className="flex items-center gap-2">
-                  <Trash2 size={18} className="text-red-600" />
+                  <span className="icon-surface size-9! text-destructive">
+                    <Trash2 size={16} />
+                  </span>
                   Delete this task?
                 </AlertDialogTitle>
 
-                <AlertDialogDescription className="break-words">
+                <AlertDialogDescription className="wrap-break-word">
                   Are you sure you want to delete{" "}
                   <span className="font-semibold text-foreground">
                     "{task.title}"
@@ -289,10 +305,12 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
               </AlertDialogHeader>
 
               <AlertDialogFooter className="gap-2">
-                <AlertDialogCancel className="mt-0">Cancel</AlertDialogCancel>
+                <AlertDialogCancel className="mt-0 rounded-full">
+                  Cancel
+                </AlertDialogCancel>
 
                 <AlertDialogAction
-                  className="bg-red-600 text-white hover:bg-red-700 focus:ring-red-600"
+                  className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   onClick={() => onAction(task, "delete")}
                 >
                   <Trash2 size={14} className="mr-2" />

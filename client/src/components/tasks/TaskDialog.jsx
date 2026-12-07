@@ -31,6 +31,20 @@ const formatLocalDateTime = (date) => {
   return new Date(d.getTime() - offset).toISOString().slice(0, 16);
 };
 
+// Shared field style: soft grey well that lights up lime on focus
+const inputClass =
+  "w-full rounded-xl border border-input bg-secondary/60 px-3.5 py-2.5 text-sm text-foreground " +
+  "outline-none transition placeholder:text-muted-foreground " +
+  "focus-visible:border-brand focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-brand/20 " +
+  "aria-invalid:border-destructive aria-invalid:ring-destructive/20";
+
+// Small lime icon tile used beside section titles
+const SectionIcon = ({ children }) => (
+  <span className="icon-surface icon-brand size-7! rounded-lg!">
+    {children}
+  </span>
+);
+
 export default function TaskDialog({ open, onClose, onSaved, task = null }) {
   const api = useApi();
 
@@ -154,7 +168,7 @@ export default function TaskDialog({ open, onClose, onSaved, task = null }) {
                 maxLength={150}
                 required
                 aria-invalid={!!titleError}
-                className="w-full w-fullmd border border-input bg-background px-3 py-2 text-sm outline-none transition focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+                className={inputClass}
               />
 
               {titleError ? (
@@ -176,7 +190,7 @@ export default function TaskDialog({ open, onClose, onSaved, task = null }) {
                 onChange={change}
                 placeholder="Add a few details about this task..."
                 rows={4}
-                className="min-h-24 w-full resize-y w-fullmd border border-input bg-background px-3 py-2 text-sm outline-none transition focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+                className={`${inputClass} min-h-24 resize-y`}
               />
 
               <FieldDescription>
@@ -190,7 +204,9 @@ export default function TaskDialog({ open, onClose, onSaved, task = null }) {
         <FieldSet>
           <FieldLegend variant="label">
             <span className="flex items-center gap-2">
-              <CalendarClock size={16} className="text-brand-dark" />
+              <SectionIcon>
+                <CalendarClock size={14} />
+              </SectionIcon>
               Schedule
             </span>
           </FieldLegend>
@@ -204,7 +220,7 @@ export default function TaskDialog({ open, onClose, onSaved, task = null }) {
               name="scheduledAt"
               value={form.scheduledAt}
               onChange={change}
-              className="w-full w-fullmd border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+              className={inputClass}
             />
 
             <FieldDescription>
@@ -217,15 +233,22 @@ export default function TaskDialog({ open, onClose, onSaved, task = null }) {
         <FieldSet>
           <FieldLegend variant="label">
             <span className="flex items-center gap-2">
-              <Bell size={16} className="text-brand-dark" />
+              <SectionIcon>
+                <Bell size={14} />
+              </SectionIcon>
               Reminders
             </span>
           </FieldLegend>
 
           <FieldGroup>
+            {/* Toggle card turns soft lime when reminders are on */}
             <Field
               orientation="horizontal"
-              className="items-start w-fullmd border border-border bg-background p-4"
+              className={`items-start rounded-xl border p-4 transition-colors ${
+                form.reminderEnabled
+                  ? "border-brand bg-brand-soft"
+                  : "border-border bg-card"
+              }`}
             >
               <input
                 id="reminder-enabled"
@@ -233,7 +256,7 @@ export default function TaskDialog({ open, onClose, onSaved, task = null }) {
                 name="reminderEnabled"
                 checked={form.reminderEnabled}
                 onChange={change}
-                className="mt-1 size-4 shrink-0 cursor-pointer accent-[#a8bd4d]"
+                className="mt-1 size-4 shrink-0 cursor-pointer accent-brand"
               />
 
               <FieldContent>
@@ -264,7 +287,7 @@ export default function TaskDialog({ open, onClose, onSaved, task = null }) {
                   name="remindBeforeMinutes"
                   value={form.remindBeforeMinutes}
                   onChange={change}
-                  className="w-full w-fullmd border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+                  className={inputClass}
                 />
 
                 <FieldDescription>
@@ -282,12 +305,16 @@ export default function TaskDialog({ open, onClose, onSaved, task = null }) {
             variant="secondary"
             onClick={onClose}
             disabled={saving}
-            className="sm:min-w-24"
+            className="h-10 rounded-full px-5 font-semibold shadow-none sm:min-w-24"
           >
             Cancel
           </Button>
 
-          <Button type="submit" disabled={saving} className="sm:min-w-36">
+          <Button
+            type="submit"
+            disabled={saving}
+            className="h-10 rounded-full bg-brand px-6 font-semibold text-ink shadow-none hover:bg-brand-hover sm:min-w-36"
+          >
             {saving ? "Saving..." : task ? "Save changes" : "Create task"}
           </Button>
         </div>
