@@ -326,6 +326,61 @@ export const updateTask = async (req, res, next) => {
       throw createHttpError("A delayed task must have a delay time.", 400);
     }
 
+    // ----------------------------
+
+    // Merge alarm settings without overwriting the other alarm.
+    if (payload.alarmSettings) {
+      const currentAlarms = task.alarmSettings?.toObject?.() || {};
+
+      const updatedAlarms = {
+        tenMinutes: {
+          enabled: currentAlarms.tenMinutes?.enabled ?? true,
+          sentAt: currentAlarms.tenMinutes?.sentAt ?? null,
+        },
+        fiveMinutes: {
+          enabled: currentAlarms.fiveMinutes?.enabled ?? true,
+          sentAt: currentAlarms.fiveMinutes?.sentAt ?? null,
+        },
+      };
+
+      for (const alarmName of ["tenMinutes", "fiveMinutes"]) {
+        const incomingAlarm = payload.alarmSettings[alarmName];
+
+        if (incomingAlarm?.enabled !== undefined) {
+          const enabledChanged =
+            updatedAlarms[alarmName].enabled !== incomingAlarm.enabled;
+
+          updatedAlarms[alarmName].enabled = incomingAlarm.enabled;
+
+          if (enabledChanged) {
+            updatedAlarms[alarmName].sentAt = null;
+          }
+        }
+      }
+
+      payload.alarmSettings = updatedAlarms;
+    }
+
+    // Reset alarm delivery status when scheduled time changes.
+    if (payload.scheduledAt !== undefined) {
+      const oldTime = task.scheduledAt
+        ? new Date(task.scheduledAt).getTime()
+        : null;
+
+      const newTime = payload.scheduledAt
+        ? new Date(payload.scheduledAt).getTime()
+        : null;
+
+      if (oldTime !== newTime) {
+        const alarms = payload.alarmSettings || task.alarmSettings;
+
+        if (alarms) {
+          alarms.tenMinutes.sentAt = null;
+          alarms.fiveMinutes.sentAt = null;
+        }
+      }
+    }
+
     // Update all permitted fields.
     Object.assign(task, payload);
 

@@ -18,6 +18,31 @@ const optionalQueryDate = z.preprocess(
   z.coerce.date().optional(),
 );
 
+// Independent alarm settings
+const alarmSettingsSchema = z
+  .object({
+    tenMinutes: z
+      .object({
+        enabled: z.boolean().optional(),
+      })
+      .strict()
+      .optional(),
+
+    fiveMinutes: z
+      .object({
+        enabled: z.boolean().optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
+  .refine(
+    (data) => data.tenMinutes !== undefined || data.fiveMinutes !== undefined,
+    {
+      message: "Provide at least one alarm setting.",
+    },
+  );
+
 // Create task validation
 export const createTaskSchema = z.object({
   title: z.string().trim().min(1, "Task title is required.").max(150),
@@ -26,6 +51,9 @@ export const createTaskSchema = z.object({
 
   scheduledAt: nullableDate,
 
+  alarmSettings: alarmSettingsSchema.optional(),
+
+  // Legacy reminder fields
   reminderEnabled: z.boolean().optional().default(true),
 
   remindBeforeMinutes: z.coerce
@@ -72,6 +100,9 @@ export const updateTaskSchema = z
 
     sessions: z.array(editableSessionSchema).max(500).optional(),
 
+    alarmSettings: alarmSettingsSchema.optional(),
+
+    // Legacy reminder fields
     reminderEnabled: z.boolean().optional(),
 
     remindBeforeMinutes: z.coerce.number().int().min(1).max(1440).optional(),

@@ -23,9 +23,39 @@ const taskSessionSchema = new mongoose.Schema(
   },
 );
 
+// Independent alarm settings
+const alarmSettingsSchema = new mongoose.Schema(
+  {
+    tenMinutes: {
+      enabled: {
+        type: Boolean,
+        default: true,
+      },
+      sentAt: {
+        type: Date,
+        default: null,
+      },
+    },
+
+    fiveMinutes: {
+      enabled: {
+        type: Boolean,
+        default: true,
+      },
+      sentAt: {
+        type: Date,
+        default: null,
+      },
+    },
+  },
+  {
+    _id: false,
+  },
+);
+
 const taskSchema = new mongoose.Schema(
   {
-    // Task owner (Clerk User ID)
+    // Task owner
     clerkUserId: {
       type: String,
       required: true,
@@ -88,7 +118,13 @@ const taskSchema = new mongoose.Schema(
       min: 0,
     },
 
-    // Reminder settings
+    // New independent alarm settings
+    alarmSettings: {
+      type: alarmSettingsSchema,
+      default: () => ({}),
+    },
+
+    // Legacy reminder fields (backward compatibility)
     reminderEnabled: {
       type: Boolean,
       default: true,
@@ -106,7 +142,7 @@ const taskSchema = new mongoose.Schema(
   },
 );
 
-// Efficient user-specific task queries
+// Database indexes
 taskSchema.index({
   clerkUserId: 1,
   scheduledAt: 1,

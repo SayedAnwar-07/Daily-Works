@@ -12,6 +12,7 @@ import userRouter from "./routes/user.route.js";
 import taskRouter from "./routes/task.route.js";
 import noteRouter from "./routes/note.route.js";
 import dashboardRouter from "./routes/dashboard.route.js";
+import pushSubscriptionRouter from "./routes/pushSubscription.routes.js";
 
 const app = express();
 
@@ -172,6 +173,8 @@ app.use("/api/tasks", taskRouter);
 app.use("/api/notes", noteRouter);
 
 app.use("/api/dashboard", dashboardRouter);
+
+app.use("/api/push-subscriptions", pushSubscriptionRouter);
 
 // ==================================================
 // 404 - ROUTE NOT FOUND
