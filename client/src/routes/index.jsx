@@ -1,6 +1,8 @@
 import { createBrowserRouter } from "react-router-dom";
 
 import MainLayout from "@/layout/MainLayout";
+import AppLayout from "@/layout/AppLayout";
+
 import ProtectedLayout from "@/components/auth/ProtectedLayout";
 
 import SignInPage from "@/pages/SignInPage";
@@ -19,25 +21,52 @@ const router = createBrowserRouter([
     path: "/",
     element: <MainLayout />,
     children: [
-      { path: "sign-in/*", element: <SignInPage /> },
-      { path: "sign-up/*", element: <SignUpPage /> },
-
+      {
+        path: "sign-in/*",
+        element: <SignInPage />,
+      },
+      {
+        path: "sign-up/*",
+        element: <SignUpPage />,
+      },
       {
         path: "complete-registration",
         element: <CompleteRegistrationPage />,
       },
 
+      // AUTHENTICATION GUARD
       {
         element: <ProtectedLayout />,
         children: [
-          { index: true, element: <DashboardPage /> },
-          { path: "notes", element: <NotesPage /> },
-          { path: "history", element: <HistoryPage /> },
-          { path: "profile", element: <ProfilePage /> },
+          // PERSISTENT APPLICATION SHELL
+          {
+            element: <AppLayout />,
+            children: [
+              {
+                index: true,
+                element: <DashboardPage />,
+              },
+              {
+                path: "notes",
+                element: <NotesPage />,
+              },
+              {
+                path: "history",
+                element: <HistoryPage />,
+              },
+              {
+                path: "profile",
+                element: <ProfilePage />,
+              },
+            ],
+          },
         ],
       },
 
-      { path: "*", element: <NotFoundPage /> },
+      {
+        path: "*",
+        element: <NotFoundPage />,
+      },
     ],
   },
 ]);

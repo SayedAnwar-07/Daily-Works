@@ -5,10 +5,11 @@ import { cn } from "@/lib/utils";
 
 export default function MobileBottomNav() {
   return (
-    // Outer wrapper floats the bar above the content and respects the
-    // iPhone home indicator. It ignores touches so only the bar is tappable.
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden"
+      className="
+        pointer-events-none fixed inset-x-0 bottom-0
+        z-40 px-3 lg:hidden
+      "
       style={{
         paddingBottom: "max(env(safe-area-inset-bottom), 0.75rem)",
       }}
@@ -16,10 +17,10 @@ export default function MobileBottomNav() {
       <nav
         aria-label="Mobile navigation"
         className="
-          pointer-events-auto mx-auto max-w-md
-          rounded-3xl border border-border
-          bg-card/90 p-1.5
-          shadow-hover backdrop-blur-xl
+          pointer-events-auto mx-auto w-full max-w-md
+          rounded-2xl border border-white/15
+          bg-brand-secondary p-1.5
+          shadow-[0_8px_32px_rgba(0,0,0,0.2)]
         "
       >
         <ul className="grid grid-cols-4 gap-1">
@@ -28,34 +29,58 @@ export default function MobileBottomNav() {
               <NavLink
                 to={to}
                 end={end}
-                className="group flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="
+                    group flex min-h-15 w-full
+                    flex-col items-center justify-center
+                    rounded-xl outline-none
+                    transition-transform duration-200
+                    active:scale-95
+                    focus-visible:ring-2
+                    focus-visible:ring-brand
+                    focus-visible:ring-offset-2
+                    focus-visible:ring-offset-black
+                  "
               >
                 {({ isActive }) => (
-                  <>
-                    {/* Only the icon gets the lime highlight */}
+                  <div
+                    className={cn(
+                      "flex w-full flex-col items-center",
+                      "justify-center gap-1.5 rounded-xl",
+                      "px-1 py-2 transition-colors duration-200",
+                      isActive ? "bg-brand" : "hover:bg-white/10",
+                    )}
+                  >
+                    {/* ICON */}
                     <span
                       className={cn(
-                        "grid h-8 w-14 place-items-center rounded-full transition-colors duration-200",
-                        "group-active:scale-95",
+                        "flex size-6 items-center justify-center",
+                        "transition-colors duration-200",
                         isActive
-                          ? "bg-brand text-ink"
-                          : "text-muted-foreground group-hover:bg-secondary group-hover:text-foreground",
+                          ? "text-black"
+                          : "text-white/75 group-hover:text-white",
                       )}
                     >
-                      <Icon size={22} strokeWidth={isActive ? 2.3 : 1.8} />
+                      <Icon
+                        size={21}
+                        strokeWidth={isActive ? 2.3 : 1.9}
+                        aria-hidden="true"
+                      />
                     </span>
 
+                    {/* LABEL */}
                     <span
                       className={cn(
-                        "max-w-full truncate text-[11px] leading-none transition-colors",
+                        "w-full truncate text-center",
+                        "text-[10px] leading-4",
+                        "transition-colors duration-200",
                         isActive
-                          ? "font-semibold text-foreground"
-                          : "font-medium text-muted-foreground",
+                          ? "font-semibold text-black"
+                          : "font-medium text-white/70 group-hover:text-white",
                       )}
                     >
                       {mobileLabel}
                     </span>
-                  </>
+                  </div>
                 )}
               </NavLink>
             </li>

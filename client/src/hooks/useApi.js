@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useAuth } from "@clerk/react";
-
 import axios from "axios";
 
 export default function useApi() {
@@ -9,19 +8,21 @@ export default function useApi() {
   const api = useMemo(() => {
     const instance = axios.create({
       baseURL: import.meta.env.VITE_API_URL,
-      headers: {
-        "Content-Type": "application/json",
-      },
       timeout: 15000,
     });
 
-    // Automatically attach Clerk session token
     instance.interceptors.request.use(
       async (config) => {
         const token = await getToken();
 
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
+        }
+
+        // Let the browser/Axios set the correct
+        // multipart boundary when uploading files.
+        if (config.data instanceof FormData) {
+          config.headers.setContentType(undefined);
         }
 
         return config;

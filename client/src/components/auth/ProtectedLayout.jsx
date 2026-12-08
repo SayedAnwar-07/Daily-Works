@@ -1,15 +1,23 @@
-import { Navigate, Link } from "react-router-dom";
+import { useRef } from "react";
+import { Navigate, Link, Outlet } from "react-router-dom";
 
 import useCurrentUser from "@/hooks/useCurrentUser";
-import AppLayout from "@/layout/AppLayout";
 import WaterFillLoader from "@/components/common/WaterFillLoader";
 
 export default function ProtectedLayout() {
   const { isLoading, isAuthenticated, error, requiresRegistration } =
     useCurrentUser();
 
+  // Remember successful authentication for this mounted layout.
+  const wasAuthenticated = useRef(false);
+
+  if (!isLoading && isAuthenticated && !requiresRegistration && !error) {
+    wasAuthenticated.current = true;
+  }
+
+  // Full-screen loader ONLY during initial authentication.
   if (isLoading) {
-    return <WaterFillLoader />;
+    return wasAuthenticated.current ? <Outlet /> : <WaterFillLoader />;
   }
 
   if (requiresRegistration) {
@@ -25,7 +33,11 @@ export default function ProtectedLayout() {
 
           <Link
             to="/complete-registration"
-            className="mt-5 inline-flex rounded-md bg-[#647746] px-5 py-2.5 text-sm font-semibold text-white"
+            className="
+              mt-5 inline-flex rounded-lg
+              bg-brand px-5 py-2.5
+              text-sm font-semibold text-black
+            "
           >
             Complete Registration
           </Link>
@@ -39,6 +51,7 @@ export default function ProtectedLayout() {
       <div className="grid min-h-screen place-items-center p-6 text-center">
         <div>
           <p className="font-semibold">We couldn't load your profile.</p>
+
           <p className="mt-2 text-sm text-red-600">{error}</p>
         </div>
       </div>
@@ -49,5 +62,5 @@ export default function ProtectedLayout() {
     return <Navigate to="/sign-in" replace />;
   }
 
-  return <AppLayout />;
+  return <Outlet />;
 }

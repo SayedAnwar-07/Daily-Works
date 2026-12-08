@@ -1,0 +1,420 @@
+/* Daily Life Track — Notes UI. Scoped classes avoid affecting other pages. */
+.dlt-notes-page {
+  width: 100%;
+  max-width: 1500px;
+  margin-inline: auto;
+}
+.dlt-note-list {
+  border-top: 1px solid #e5e7eb;
+}
+.dlt-note-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 5px 4px;
+  transition: background 0.15s;
+}
+.dlt-note-row:hover {
+  background: #f8f9f5;
+}
+.dlt-note-row-main {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  gap: 16px;
+  padding: 15px 5px;
+  text-align: left;
+  border-radius: 8px;
+}
+.dlt-note-row-main:focus-visible {
+  outline: 2px solid #769c00;
+  outline-offset: -2px;
+}
+.dlt-note-thumb {
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  position: relative;
+  border-radius: 9px;
+  border: 1px solid #e5e7eb;
+  background: #f3f4f6;
+}
+.dlt-note-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dlt-note-thumb-count {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.77);
+  color: #fff;
+  padding: 2px 5px;
+  font-size: 10px;
+}
+
+/* shadcn DialogContent default width and centering MUST be overridden on mobile */
+.dlt-note-dialog {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #fff !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.18) !important;
+  box-sizing: border-box;
+}
+.dlt-note-dialog > button.absolute {
+  display: none !important;
+} /* default shadcn close button */
+.dlt-note-dialog-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 16px;
+  min-height: 64px;
+  width: 100%;
+  min-width: 0;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+}
+.dlt-header-icon {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+.dlt-header-save {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+
+/* Document + permanently visible bottom toolbar */
+.dlt-editor {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+.dlt-editor-document {
+  flex: 1 1 0%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 0;
+  min-width: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.dlt-note-content {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100%;
+  width: 100%;
+  padding: 28px 32px 55px;
+  outline: none;
+  color: #111827;
+  font-size: 16px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dlt-note-content:focus {
+  outline: none;
+}
+.dlt-note-content p {
+  margin: 0 0 12px;
+}
+.dlt-note-content h2 {
+  margin: 12px 0 8px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.dlt-note-content h3 {
+  margin: 12px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.dlt-note-content strong {
+  font-weight: 700;
+}
+.dlt-note-content em {
+  font-style: italic;
+}
+.dlt-note-content u {
+  text-decoration: underline;
+}
+.dlt-note-content s {
+  text-decoration: line-through;
+}
+.dlt-note-content ul {
+  list-style: disc;
+  padding-left: 25px;
+  margin: 12px 0;
+}
+.dlt-note-content ol {
+  list-style: decimal;
+  padding-left: 25px;
+  margin: 12px 0;
+}
+.dlt-note-content li {
+  margin-bottom: 5px;
+}
+.dlt-note-content blockquote {
+  border-left: 3px solid #b9f500;
+  padding-left: 14px;
+  margin: 14px 0;
+  color: #6b7280;
+}
+.dlt-note-content.ProseMirror-focused {
+  outline: none;
+}
+.dlt-note-content:has(> p:only-child > br.ProseMirror-trailingBreak)::before {
+  content: "Write your note…";
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  color: #9ca3af;
+  pointer-events: none;
+}
+.dlt-editor-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid #e5e7eb;
+  background: #fff;
+}
+.dlt-editor-tools-scroll {
+  display: flex;
+  flex: 1 1 0%;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.dlt-editor-tools-scroll::-webkit-scrollbar {
+  display: none;
+}
+.dlt-editor-image-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding-left: 8px;
+  border-left: 1px solid #e5e7eb;
+}
+.dlt-tool-divider {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 22px;
+  margin: 0 5px;
+  background: #e5e7eb;
+}
+.dlt-editor-meta {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 16px 12px;
+  font-size: 11px;
+  color: #6b7280;
+  background: #fff;
+}
+
+/* Actual inline image, never overflow viewport */
+.dlt-image-block {
+  display: block;
+  max-width: 100%;
+  margin: 16px 0;
+}
+.dlt-image-frame {
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 11px;
+  background: #fafafa;
+}
+.dlt-image-frame img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 540px;
+  object-fit: contain;
+}
+.dlt-image-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 11px;
+  color: #6b7280;
+}
+.dlt-image-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 7px;
+}
+.dlt-image-remove:hover {
+  background: #fee2e2;
+}
+.dlt-image-remove:focus-visible {
+  outline: 2px solid #ef4444;
+  outline-offset: 2px;
+}
+
+/* MOBILE — all widths below 768px, edge-to-edge */
+@media (max-width: 767px) {
+  .dlt-note-dialog {
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-height: 0 !important;
+    transform: none !important;
+    translate: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .dlt-note-dialog-header {
+    padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+    gap: 0;
+  }
+  .dlt-header-icon {
+    width: 36px;
+    height: 38px;
+  }
+  .dlt-header-save {
+    width: 38px;
+    height: 38px;
+  }
+  .dlt-note-content {
+    padding: 20px 16px 55px;
+    font-size: 16px;
+  }
+  .dlt-note-content:has(> p:only-child > br.ProseMirror-trailingBreak)::before {
+    top: 20px;
+    left: 16px;
+  }
+  .dlt-editor-toolbar {
+    padding: 7px 7px;
+  }
+  .dlt-editor-meta {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .dlt-image-frame img {
+    max-height: 430px;
+  }
+}
+
+/* TABLET — large centered writing surface */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .dlt-note-dialog {
+    position: fixed !important;
+    inset: auto !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: calc(100vw - 40px) !important;
+    max-width: 780px !important;
+    height: min(90dvh, 880px) !important;
+    max-height: 90dvh !important;
+    transform: translate(-50%, -50%) !important;
+    translate: none !important;
+    border-radius: 16px !important;
+  }
+}
+
+/* DESKTOP — comfortable document width */
+@media (min-width: 1024px) {
+  .dlt-note-dialog {
+    position: fixed !important;
+    inset: auto !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: min(900px, calc(100vw - 80px)) !important;
+    max-width: 900px !important;
+    height: min(87dvh, 880px) !important;
+    max-height: 87dvh !important;
+    transform: translate(-50%, -50%) !important;
+    translate: none !important;
+    border-radius: 18px !important;
+  }
+}
+
+/* Preserve saved rich-text formatting in the notes list */
+.note-list-preview {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.note-list-preview p {
+  margin: 0;
+  font-weight: inherit;
+}
+
+.note-list-preview strong,
+.note-list-preview b {
+  font-weight: 700;
+}
+
+.note-list-preview em,
+.note-list-preview i {
+  font-style: italic;
+}
+
+.note-list-preview u {
+  text-decoration: underline;
+}
+
+.note-list-preview h2,
+.note-list-preview h3 {
+  font-weight: 700;
+}
+
+.note-list-preview ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.note-list-preview ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}

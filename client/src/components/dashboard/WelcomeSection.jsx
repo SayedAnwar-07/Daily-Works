@@ -44,26 +44,26 @@ export default function WelcomeSection({ user, onNewTask }) {
         </Button>
       </section>
 
-      {/* MOBILE + TABLET: floating action button above the bottom nav */}
-      <button
+      {/* MOBILE: Floating Add Task Button */}
+      <Button
         type="button"
+        size="icon"
         onClick={onNewTask}
-        aria-label="Create task"
+        aria-label="Create new task"
+        title="Create new task"
         className="
-          fixed right-4 bottom-20 z-30 lg:hidden
-          inline-flex h-12 w-12 items-center justify-center gap-2
-          rounded-full bg-brand text-ink
-          shadow-hover transition
-          hover:bg-brand-hover active:scale-95
-          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring
-          sm:w-auto sm:px-6
-        "
-        style={{
-          bottom: "calc(max(env(safe-area-inset-bottom), 0.75rem) + 5.5rem)",
-        }}
+    fixed bottom-[calc(80px+env(safe-area-inset-bottom))]
+    right-5 z-20 size-14
+    rounded-full bg-brand text-black
+    shadow-lg transition-colors duration-200
+    hover:bg-brand-hover hover:text-black
+    active:scale-95
+    focus-visible:ring-2 focus-visible:ring-brand-dark
+    sm:hidden
+  "
       >
-        <Plus size={20} strokeWidth={2.4} />
-      </button>
+        <Plus size={26} strokeWidth={2} />
+      </Button>
     </>
   );
 }
