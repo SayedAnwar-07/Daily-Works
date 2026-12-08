@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 
 const noteSchema = new mongoose.Schema(
   {
-    // Note owner
     clerkUserId: {
       type: String,
       required: true,
@@ -10,20 +9,12 @@ const noteSchema = new mongoose.Schema(
       index: true,
     },
 
-    // Note title (optional)
-    title: {
-      type: String,
-      trim: true,
-      default: "",
-      maxlength: 150,
-    },
-
-    // Note content
+    // Sanitised rich-text HTML
     content: {
       type: String,
       required: true,
       trim: true,
-      maxlength: 10000,
+      maxlength: 30000,
     },
   },
   {
@@ -32,7 +23,6 @@ const noteSchema = new mongoose.Schema(
   },
 );
 
-// Efficient user-specific note queries
 noteSchema.index({
   clerkUserId: 1,
   updatedAt: -1,

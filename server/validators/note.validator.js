@@ -1,42 +1,43 @@
 import { z } from "zod";
 
-// Create Note Validation
-export const createNoteSchema = z.object({
-  title: z
+import {
+  sanitizeNoteContent,
+  validateNoteContent,
+} from "../utils/noteContent.js";
+
+export const createNoteContentSchema = (clerkUserId) =>
+  z
     .string()
-    .trim()
-    .max(150, "Title cannot exceed 150 characters.")
-    .optional()
-    .default(""),
+    .max(30000, "Note HTML is too large.")
+    .transform((html) => sanitizeNoteContent(html, clerkUserId))
+    .superRefine((html, ctx) => {
+      const message = validateNoteContent(html);
 
-  content: z
-    .string()
-    .trim()
-    .min(1, "Note content is required.")
-    .max(10000, "Note cannot exceed 10000 characters."),
-});
+      if (message) {
+        ctx.addIssue({
+          code: "custom",
+          message,
+        });
+      }
+    });
 
-// Update Note Validation
-export const updateNoteSchema = z
-  .object({
-    title: z
-      .string()
-      .trim()
-      .max(150, "Title cannot exceed 150 characters.")
-      .optional(),
+export const createNoteSchema = (clerkUserId) =>
+  z
+    .object({
+      content: createNoteContentSchema(clerkUserId),
+    })
+    .strict();
 
-    content: z
-      .string()
-      .trim()
-      .min(1, "Note content cannot be empty.")
-      .max(10000, "Note cannot exceed 10000 characters.")
-      .optional(),
-  })
-  .refine((data) => Object.keys(data).length > 0, {
-    message: "Provide at least one field to update.",
-  });
+export const updateNoteSchema = (clerkUserId) =>
+  z
+    .object({
+      content: createNoteContentSchema(clerkUserId).optional(),
+    })
+    .strict()
+    .refine((data) => data.content !== undefined, {
+      message: "Provide content to update.",
+    });
 
-// Get Notes Query Validation
 export const noteQuerySchema = z.object({
   search: z.string().trim().max(100).optional(),
 
@@ -44,7 +45,7 @@ export const noteQuerySchema = z.object({
 
   limit: z.coerce.number().int().min(1).max(100).default(20),
 
-  sortBy: z.enum(["createdAt", "updatedAt", "title"]).default("updatedAt"),
+  sortBy: z.enum(["createdAt", "updatedAt"]).default("updatedAt"),
 
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
 });

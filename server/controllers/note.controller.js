@@ -9,17 +9,12 @@ import {
   noteQuerySchema,
 } from "../validators/note.validator.js";
 
-// --------------------------------------------------
-// Helpers
-// --------------------------------------------------
-
 const createHttpError = (message, statusCode = 500) => {
   const error = new Error(message);
   error.statusCode = statusCode;
   return error;
 };
 
-// Get authenticated Clerk user ID
 const getClerkUserId = (req) => {
   const { userId } = getAuth(req);
 
@@ -30,7 +25,6 @@ const getClerkUserId = (req) => {
   return userId;
 };
 
-// Validate request data
 const parseRequest = (schema, data) => {
   const result = schema.safeParse(data);
 
@@ -45,7 +39,6 @@ const parseRequest = (schema, data) => {
   return result.data;
 };
 
-// Find note belonging to authenticated user
 const findOwnedNote = async (noteId, clerkUserId) => {
   if (!mongoose.isValidObjectId(noteId)) {
     throw createHttpError("Invalid note ID.", 400);
@@ -63,22 +56,17 @@ const findOwnedNote = async (noteId, clerkUserId) => {
   return note;
 };
 
-// Escape search input
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// --------------------------------------------------
 // CREATE NOTE
-// POST /api/notes
-// --------------------------------------------------
-
 export const createNote = async (req, res, next) => {
   try {
     const clerkUserId = getClerkUserId(req);
 
-    const payload = parseRequest(createNoteSchema, req.body);
+    const payload = parseRequest(createNoteSchema(clerkUserId), req.body);
 
     const note = await Note.create({
-      ...payload,
+      content: payload.content,
       clerkUserId,
     });
 
@@ -92,11 +80,7 @@ export const createNote = async (req, res, next) => {
   }
 };
 
-// --------------------------------------------------
-// GET ALL MY NOTES
-// GET /api/notes
-// --------------------------------------------------
-
+// GET ALL NOTES
 export const getNotes = async (req, res, next) => {
   try {
     const clerkUserId = getClerkUserId(req);
@@ -105,20 +89,19 @@ export const getNotes = async (req, res, next) => {
 
     const filter = { clerkUserId };
 
-    // Search title and content
     if (query.search) {
-      const searchRegex = new RegExp(escapeRegex(query.search), "i");
+      const regex = new RegExp(escapeRegex(query.search), "i");
 
-      filter.$or = [{ title: searchRegex }, { content: searchRegex }];
+      filter.content = regex;
     }
 
     const skip = (query.page - 1) * query.limit;
 
-    const sortDirection = query.sortOrder === "asc" ? 1 : -1;
+    const direction = query.sortOrder === "asc" ? 1 : -1;
 
     const sort = {
-      [query.sortBy]: sortDirection,
-      _id: sortDirection,
+      [query.sortBy]: direction,
+      _id: direction,
     };
 
     const [notes, total] = await Promise.all([
@@ -130,9 +113,7 @@ export const getNotes = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: "Notes retrieved successfully.",
-
       data: { notes },
-
       pagination: {
         total,
         page: query.page,
@@ -147,11 +128,7 @@ export const getNotes = async (req, res, next) => {
   }
 };
 
-// --------------------------------------------------
 // GET SINGLE NOTE
-// GET /api/notes/:noteId
-// --------------------------------------------------
-
 export const getNoteById = async (req, res, next) => {
   try {
     const clerkUserId = getClerkUserId(req);
@@ -168,20 +145,16 @@ export const getNoteById = async (req, res, next) => {
   }
 };
 
-// --------------------------------------------------
 // UPDATE NOTE
-// PATCH /api/notes/:noteId
-// --------------------------------------------------
-
 export const updateNote = async (req, res, next) => {
   try {
     const clerkUserId = getClerkUserId(req);
 
-    const payload = parseRequest(updateNoteSchema, req.body);
+    const payload = parseRequest(updateNoteSchema(clerkUserId), req.body);
 
     const note = await findOwnedNote(req.params.noteId, clerkUserId);
 
-    Object.assign(note, payload);
+    note.content = payload.content;
 
     await note.save();
 
@@ -195,11 +168,7 @@ export const updateNote = async (req, res, next) => {
   }
 };
 
-// --------------------------------------------------
 // DELETE NOTE
-// DELETE /api/notes/:noteId
-// --------------------------------------------------
-
 export const deleteNote = async (req, res, next) => {
   try {
     const clerkUserId = getClerkUserId(req);

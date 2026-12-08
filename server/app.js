@@ -167,14 +167,25 @@ app.use(async (req, res, next) => {
 // ==================================================
 
 app.use("/api/auth", userRouter);
-
 app.use("/api/tasks", taskRouter);
-
 app.use("/api/notes", noteRouter);
-
 app.use("/api/dashboard", dashboardRouter);
-
 app.use("/api/push-subscriptions", pushSubscriptionRouter);
+
+// ==================================================
+// FILE UPLOAD ERROR HANDLER
+// ==================================================
+
+app.use((err, req, res, next) => {
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({
+      success: false,
+      message: "Image cannot exceed 5 MB.",
+    });
+  }
+
+  return next(err);
+});
 
 // ==================================================
 // 404 - ROUTE NOT FOUND
@@ -205,16 +216,11 @@ app.use((err, req, res, next) => {
 
   return res.status(statusCode).json({
     success: false,
-
     message:
       isClientError || process.env.NODE_ENV !== "production"
         ? err.message || "Something went wrong"
         : "Internal server error",
   });
 });
-
-// ==================================================
-// EXPORT APPLICATION
-// ==================================================
 
 export default app;
