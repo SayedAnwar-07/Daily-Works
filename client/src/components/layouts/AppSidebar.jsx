@@ -5,6 +5,8 @@ import SidebarProfile from "./SidebarProfile";
 
 import { getDailyQuote } from "@/lib/dailyQuotes";
 
+import logo from "../../../public/favicon-180x180.png";
+
 export default function AppSidebar({ user }) {
   return (
     <aside
@@ -19,30 +21,20 @@ export default function AppSidebar({ user }) {
       <div className="shrink-0 px-5 pb-6 pt-7">
         <div className="flex items-center gap-3">
           {/* LOGO */}
-          <div
-            className="
-              grid size-10 shrink-0
-              place-items-center rounded-xl
-              bg-brand text-black
-              shadow-sm
-            "
-          >
-            <Sparkles size={21} strokeWidth={2.2} />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl">
+            <img
+              src={logo}
+              alt="Daily Life Track logo"
+              className="h-full w-full object-contain"
+            />
           </div>
 
           {/* BRAND TEXT */}
-          <div className="min-w-0">
-            <h1
-              className="
-                truncate text-[15px]
-                font-bold tracking-tight
-                text-sidebar-foreground
-              "
-            >
+          <div className="min-w-0 flex-1 leading-tight">
+            <h1 className="truncate text-[15px] font-bold tracking-tight text-sidebar-foreground">
               Daily Life Track
             </h1>
-
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
+            <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
               Make every day count
             </p>
           </div>
@@ -57,7 +49,7 @@ export default function AppSidebar({ user }) {
         className="
           min-h-0 flex-1 overflow-y-auto
           px-3 py-5
-          [scrollbar-width:thin]
+          scrollbar-thin
         "
       >
         <SidebarNavigation />
@@ -94,7 +86,7 @@ export default function AppSidebar({ user }) {
             <span
               className="
                 text-[10px] font-bold
-                uppercase tracking-[0.1em]
+                uppercase tracking-widest
                 text-foreground
               "
             >

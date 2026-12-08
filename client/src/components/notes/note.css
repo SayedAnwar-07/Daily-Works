@@ -316,7 +316,6 @@
   }
   .dlt-note-dialog-header {
     padding: max(8px, env(safe-area-inset-top)) 10px 8px;
-    gap: 0;
   }
   .dlt-header-icon {
     width: 36px;

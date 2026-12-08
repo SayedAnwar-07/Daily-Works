@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Sparkles, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import logo from "../../../public/favicon-180x180.png";
 
 export default function MobileHeader({ user }) {

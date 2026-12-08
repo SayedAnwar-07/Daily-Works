@@ -384,10 +384,24 @@ export default function NotesPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogCancel
+              className="
+                inline-flex h-9! w-full items-center justify-center
+                rounded-full border border-black bg-black px-6
+                text-sm font-semibold text-white shadow-none
+                transition-colors
+                hover:border-gray-800 hover:bg-gray-800! hover:text-white
+                focus-visible:outline-none focus-visible:ring-2
+                focus-visible:ring-black focus-visible:ring-offset-2
+                disabled:pointer-events-none disabled:opacity-50
+                sm:w-auto sm:min-w-30
+              "
+            >
+              Keep editing
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={discardEditor}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive text-black hover:bg-destructive/90 h-9! px-6"
             >
               Discard
             </AlertDialogAction>
@@ -412,14 +426,16 @@ export default function NotesPage() {
             <AlertDialogCancel
               disabled={deleting}
               className="
-          mt-0 h-10 flex-1 rounded-lg
-          border border-black bg-black px-4
-          text-sm font-semibold text-white
-          shadow-none
-          hover:border-gray-800
-          hover:bg-gray-800! hover:text-white
-          sm:flex-none
-        "
+                inline-flex h-9! w-full items-center justify-center
+                rounded-full border border-black bg-black px-6
+                text-sm font-semibold text-white shadow-none
+                transition-colors
+                hover:border-gray-800 hover:bg-gray-800! hover:text-white
+                focus-visible:outline-none focus-visible:ring-2
+                focus-visible:ring-black focus-visible:ring-offset-2
+                disabled:pointer-events-none disabled:opacity-50
+                sm:w-auto sm:min-w-30
+              "
             >
               Cancel
             </AlertDialogCancel>
@@ -430,16 +446,16 @@ export default function NotesPage() {
                 deleteNote();
               }}
               className="
-          h-10 flex-1 rounded-full
-          border border-red-600
-          bg-red-600 px-4
-          text-sm font-semibold text-white
-          shadow-none
-          hover:border-red-700
-          hover:bg-red-700 hover:text-white
-          disabled:opacity-50
-          sm:flex-none
-        "
+                inline-flex h-9! w-full items-center justify-center
+                rounded-full border border-red-600 bg-red-600 px-6
+                text-sm font-semibold text-white shadow-none
+                transition-colors
+                hover:border-red-700 hover:bg-red-700! hover:text-white
+                focus-visible:outline-none focus-visible:ring-2
+                focus-visible:ring-red-600 focus-visible:ring-offset-2
+                disabled:pointer-events-none disabled:opacity-50
+                sm:w-auto sm:min-w-30
+              "
             >
               {deleting ? "Deleting…" : "Delete note"}
             </AlertDialogAction>

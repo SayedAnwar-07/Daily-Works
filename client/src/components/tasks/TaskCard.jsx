@@ -185,11 +185,33 @@ export default function TaskCard({ task, onAction, onEdit, onReschedule }) {
                 </AlertDialogHeader>
 
                 <AlertDialogFooter>
-                  <AlertDialogCancel className="rounded-lg">
+                  <AlertDialogCancel
+                    className="
+                      inline-flex h-9! w-full items-center justify-center
+                      rounded-full border border-black bg-black px-6
+                      text-sm font-semibold text-white shadow-none
+                      transition-colors
+                      hover:border-gray-800 hover:bg-gray-800! hover:text-white
+                      focus-visible:outline-none focus-visible:ring-2
+                      focus-visible:ring-black focus-visible:ring-offset-2
+                      disabled:pointer-events-none disabled:opacity-50
+                      sm:w-auto sm:min-w-30
+                    "
+                  >
                     Cancel
                   </AlertDialogCancel>
                   <AlertDialogAction
-                    className="rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    className="
+                      inline-flex h-9! w-full items-center justify-center
+                      rounded-full border border-red-600 bg-red-600 px-6
+                      text-sm font-semibold text-white shadow-none
+                      transition-colors
+                      hover:border-red-700 hover:bg-red-700! hover:text-white
+                      focus-visible:outline-none focus-visible:ring-2
+                      focus-visible:ring-red-600 focus-visible:ring-offset-2
+                      disabled:pointer-events-none disabled:opacity-50
+                      sm:w-auto sm:min-w-30
+                    "
                     onClick={() => onAction(task, "delete")}
                   >
                     Delete task
