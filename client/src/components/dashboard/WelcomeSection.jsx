@@ -11,6 +11,42 @@ const getGreeting = () => {
   return "Good evening";
 };
 
+/* Shimmer effect for the floating button (phone + tablet only) */
+const shimmerCss = `
+.fab-shimmer {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fab-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 50%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  z-index: -1;
+  pointer-events: none;
+  animation: fab-shimmer-sweep 2.4s ease-in-out infinite;
+}
+
+@keyframes fab-shimmer-sweep {
+  0% { left: -60%; }
+  60%, 100% { left: 130%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab-shimmer::after { animation: none; }
+}
+`;
+
 export default function WelcomeSection({ user, onNewTask }) {
   const today = useMemo(() => {
     return new Date().toLocaleDateString("en-US", {
@@ -23,6 +59,8 @@ export default function WelcomeSection({ user, onNewTask }) {
 
   return (
     <>
+      <style>{shimmerCss}</style>
+
       <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div className="min-w-0 hidden lg:block">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
@@ -44,7 +82,7 @@ export default function WelcomeSection({ user, onNewTask }) {
         </Button>
       </section>
 
-      {/* MOBILE: Floating Add Task Button */}
+      {/* PHONE + TABLET: Floating Add Task Button with shimmer */}
       <Button
         type="button"
         size="icon"
@@ -52,15 +90,16 @@ export default function WelcomeSection({ user, onNewTask }) {
         aria-label="Create new task"
         title="Create new task"
         className="
-    fixed bottom-[calc(80px+env(safe-area-inset-bottom))]
-    right-5 z-20 size-14
-    rounded-full bg-brand text-black
-    shadow-lg transition-colors duration-200
-    hover:bg-brand-hover hover:text-black
-    active:scale-95
-    focus-visible:ring-2 focus-visible:ring-brand-dark
-    sm:hidden
-  "
+          fab-shimmer
+          fixed bottom-[calc(80px+env(safe-area-inset-bottom))]
+          right-5 z-20 size-14
+          rounded-full bg-brand text-black
+          shadow-lg transition-colors duration-200
+          hover:bg-brand-hover hover:text-black
+          active:scale-95
+          focus-visible:ring-2 focus-visible:ring-brand-dark
+          lg:hidden
+        "
       >
         <Plus size={26} strokeWidth={2} />
       </Button>
