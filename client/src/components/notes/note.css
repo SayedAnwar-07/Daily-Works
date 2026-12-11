@@ -417,3 +417,37 @@
   list-style: decimal;
   padding-left: 1.25rem;
 }
+
+
+.fab-shimmer {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fab-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 50%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  z-index: -1;
+  pointer-events: none;
+  animation: fab-shimmer-sweep 2.4s ease-in-out infinite;
+}
+
+@keyframes fab-shimmer-sweep {
+  0% { left: -60%; }
+  60%, 100% { left: 130%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab-shimmer::after { animation: none; }
+}
