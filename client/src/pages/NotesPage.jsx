@@ -263,15 +263,14 @@ export default function NotesPage() {
       )}
 
       <Button
-        type="button"
-        size="icon"
-        onClick={() => openEditor()}
-        aria-label="Create new note"
-        className="fixed bottom-[calc(112px+env(safe-area-inset-bottom))] right-5 z-20 size-14 rounded-full bg-brand text-black shadow-lg hover:bg-brand-hover sm:hidden"
-      >
-        <Plus size={26} />
-      </Button>
-
+  type="button"
+  size="icon"
+  onClick={() => openEditor()}
+  aria-label="Create new note"
+  className="fab-shimmer fixed bottom-[calc(112px+env(safe-area-inset-bottom))] right-5 z-20 size-14 rounded-full bg-brand text-black shadow-lg hover:bg-brand-hover lg:hidden"
+>
+  <Plus size={26} />
+</Button>
       <Dialog
         open={editorOpen}
         onOpenChange={(next) => {
