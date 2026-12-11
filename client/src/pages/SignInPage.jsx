@@ -8,6 +8,8 @@ export default function SignInPage() {
         path="/sign-in"
         signUpUrl="/sign-up"
         forceRedirectUrl="/"
+        transferable={false}
+        withSignUp={false}
       />
     </main>
   );
