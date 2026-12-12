@@ -7,8 +7,8 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 
 import { Button } from "@/components/ui/button";
 
-import WelcomeSection from "@/components/dashboard/WelcomeSection";
-import TaskFilters from "@/components/dashboard/TaskFilters";
+import WelcomeSection from "@/components/tasks/WelcomeSection";
+import TaskFilters from "@/components/tasks/TaskFilters";
 
 import TaskCard from "@/components/tasks/TaskCard";
 import TaskDialog from "@/components/tasks/TaskDialog";
@@ -91,7 +91,6 @@ export default function TasksPage() {
           limit: 100,
           sortBy: "scheduledAt",
           sortOrder: "asc",
-          ...(status !== "all" ? { status } : {}),
         },
       });
 
@@ -109,7 +108,7 @@ export default function TasksPage() {
     } finally {
       setLoading(false);
     }
-  }, [api, status]);
+  }, [api]);
 
   useEffect(() => {
     load();
@@ -124,12 +123,16 @@ export default function TasksPage() {
 
     return tasks
       .filter((task) => {
-        return (
+        const matchesSearch =
           !query ||
           `${task.title || ""} ${task.description || ""}`
             .toLowerCase()
-            .includes(query)
-        );
+            .includes(query);
+
+        const matchesStatus =
+          status === "all" || task.status?.toLowerCase() === status;
+
+        return matchesSearch && matchesStatus;
       })
       .sort((a, b) => {
         const priorityA = STATUS_PRIORITY[a.status?.toLowerCase()] ?? 99;
@@ -138,7 +141,28 @@ export default function TasksPage() {
 
         return priorityA - priorityB;
       });
-  }, [tasks, search]);
+  }, [tasks, search, status]);
+
+  const taskCounts = useMemo(() => {
+    const counts = {
+      all: tasks.length,
+      scheduled: 0,
+      running: 0,
+      completed: 0,
+      paused: 0,
+      delayed: 0,
+    };
+
+    tasks.forEach((task) => {
+      const taskStatus = task.status?.toLowerCase();
+
+      if (taskStatus in counts && taskStatus !== "all") {
+        counts[taskStatus]++;
+      }
+    });
+
+    return counts;
+  }, [tasks]);
 
   // Reset pagination when search/status changes
   useEffect(() => {
@@ -279,21 +303,6 @@ export default function TasksPage() {
 
       {/* 02. TASK WORKSPACE */}
       <section className="space-y-5">
-        {/* SECTION TITLE */}
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold tracking-tight">All tasks</h2>
-
-            <p className="mt-1 text-sm text-muted-foreground">
-              Search, organize and manage your daily activities.
-            </p>
-          </div>
-
-          <span className="shrink-0 rounded-md bg-secondary px-3 py-1.5 text-xs font-semibold tabular-nums">
-            {loading ? "—" : filteredTasks.length} tasks
-          </span>
-        </div>
-
         {/* 03. SEARCH AND STATUS FILTERS */}
         <TaskFilters
           search={search}
@@ -301,6 +310,7 @@ export default function TasksPage() {
           status={status}
           onStatusChange={setStatus}
           total={filteredTasks.length}
+          counts={taskCounts}
         />
 
         {/* 04. TASK LIST */}

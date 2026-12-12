@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -17,19 +17,8 @@ export default function TaskFilters({
   status,
   onStatusChange,
   total,
+  counts = {},
 }) {
-  // Show the horizontal scrollbar only while the filters are being scrolled
-  const [scrolling, setScrolling] = useState(false);
-  const timer = useRef(null);
-
-  const handleScroll = () => {
-    setScrolling(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setScrolling(false), 700);
-  };
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
   return (
     <section className="space-y-3">
       {/* SEARCH */}
@@ -68,16 +57,21 @@ export default function TaskFilters({
         )}
       </div>
 
-      {/* STATUS FILTERS: one scrollable row, scrollbar appears while scrolling */}
+      {/* STATUS FILTERS */}
       <div className="flex items-center justify-between gap-3">
         <div
           role="group"
           aria-label="Filter tasks by status"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          className="-mx-1 flex min-w-0 items-center gap-2 overflow-x-auto px-1 py-1 [&::-webkit-scrollbar]:hidden"
+          className="
+            -mx-1 flex min-w-0 items-center gap-2
+            overflow-x-auto px-1 py-1
+            [&::-webkit-scrollbar]:hidden
+          "
         >
           {filters.map((filter) => {
             const active = status === filter.value;
+            const count = counts[filter.value] ?? 0;
 
             return (
               <button
@@ -86,13 +80,31 @@ export default function TaskFilters({
                 onClick={() => onStatusChange(filter.value)}
                 aria-pressed={active}
                 className={cn(
-                  "h-9 shrink-0 rounded-full border px-4 text-sm transition-colors",
+                  "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-4 text-sm transition-all duration-200",
                   active
-                    ? "border-transparent bg-foreground font-semibold text-background"
+                    ? "border-transparent bg-foreground font-semibold text-background shadow-sm"
                     : "border-border bg-card font-medium text-muted-foreground hover:bg-secondary hover:text-foreground",
                 )}
               >
-                {filter.label}
+                <span>{filter.label}</span>
+
+                <span
+                  className={cn(
+                    "text-xs",
+                    active ? "text-background/60" : "text-muted-foreground/70",
+                  )}
+                >
+                  ·
+                </span>
+
+                <span
+                  className={cn(
+                    "text-xs font-semibold tabular-nums",
+                    active ? "text-background" : "text-muted-foreground",
+                  )}
+                >
+                  {count}
+                </span>
               </button>
             );
           })}

@@ -32,6 +32,7 @@ export default function FocusLoader({
   const doneRef = useRef(false);
   const uid = useId().replace(/:/g, "");
   const maskId = `focus-mask-${uid}`;
+  const shimmerId = `focus-shimmer-${uid}`;
 
   useEffect(() => {
     let raf;
@@ -53,6 +54,7 @@ export default function FocusLoader({
   }, [duration, onComplete]);
 
   const pct = Math.round(progress * 100);
+  const done = progress >= 1;
   // Liquid surface travels from below the glyphs to above them.
   const surfaceY = 128 - progress * 148;
 
@@ -91,6 +93,12 @@ export default function FocusLoader({
                 FOCUS
               </text>
             </mask>
+
+            <linearGradient id={shimmerId} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#fff" stopOpacity="0.55" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
           </defs>
 
           {/* Ghost wordmark */}
@@ -113,6 +121,19 @@ export default function FocusLoader({
                 <path d={wavePath(10)} />
               </g>
             </g>
+
+            {/* Shimmer sweep: starts once the fill reaches 100% */}
+            {done && (
+              <g className="fl-shimmer">
+                <rect
+                  x="0"
+                  y="-20"
+                  width="170"
+                  height={H + 40}
+                  fill={`url(#${shimmerId})`}
+                />
+              </g>
+            )}
           </g>
         </svg>
 
@@ -182,6 +203,16 @@ export default function FocusLoader({
           to   { transform: translateX(-${PERIOD}px); }
         }
 
+        .fl-shimmer {
+          pointer-events: none;
+          animation: fl-shimmer-sweep 2.4s ease-in-out infinite;
+        }
+
+        @keyframes fl-shimmer-sweep {
+          0%        { transform: translateX(-260px) skewX(-20deg); }
+          60%, 100% { transform: translateX(760px) skewX(-20deg); }
+        }
+
         .fl-meta { display: flex; flex-direction: column; gap: 12px; }
 
         .fl-track {
@@ -216,6 +247,7 @@ export default function FocusLoader({
 
         @media (prefers-reduced-motion: reduce) {
           .fl-wave-front, .fl-wave-back { animation: none; }
+          .fl-shimmer { display: none; }
         }
       `}</style>
     </div>
