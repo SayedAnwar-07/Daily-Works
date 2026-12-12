@@ -5,7 +5,7 @@ import AppSidebar from "@/components/layouts/AppSidebar";
 import MobileHeader from "@/components/layouts/MobileHeader";
 import MobileBottomNav from "@/components/layouts/MobileBottomNav";
 
-import AlarmManager from "@/components/notifications/AlarmManager";
+// import AlarmManager from "@/components/notifications/AlarmManager";
 import useCurrentUser from "@/hooks/useCurrentUser";
 
 // ONLY page content uses this loading component.
@@ -42,7 +42,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       {/* GLOBAL ALARM */}
-      <AlarmManager />
+      {/* <AlarmManager /> */}
 
       {/* PERSISTENT DESKTOP SIDEBAR */}
       <AppSidebar user={user} />

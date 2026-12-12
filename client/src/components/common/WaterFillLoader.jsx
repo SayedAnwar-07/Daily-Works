@@ -186,8 +186,50 @@ export default function FocusLoader({
         .fl-glyph {
           font-family: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
           font-size: 104px;
-          font-weight: 800;
+          font-weight: 900;
           letter-spacing: 12px;
+        }
+
+        /* Mobile enhancement */
+        @media (max-width: 640px) {
+          .fl-stack {
+            width: min(560px, 100%);
+            gap: 24px;
+          }
+
+          .fl-mark {
+            width: 100%;
+            min-width: 0;
+          }
+
+          .fl-glyph {
+            font-size: 112px;
+            font-weight: 900;
+            letter-spacing: 10px;
+          }
+
+          .fl-row {
+            font-size: 14px;
+            font-weight: 600;
+          }
+
+          .fl-pct {
+            font-size: 15px;
+            font-weight: 800;
+          }
+        }
+
+        /* Smaller mobile screens */
+        @media (max-width: 380px) {
+          .fl-stack {
+            width: 100%;
+          }
+
+          .fl-glyph {
+            font-size: 108px;
+            font-weight: 900;
+            letter-spacing: 8px;
+          }
         }
 
         .fl-ghost { fill: var(--fl-ghost); }
