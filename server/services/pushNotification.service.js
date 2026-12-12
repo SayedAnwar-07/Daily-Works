@@ -5,12 +5,25 @@ const webpush = require("web-push");
 
 import PushSubscription from "../models/pushSubscription.model.js";
 
-// Configure VAPID authentication
-webpush.setVapidDetails(
-  process.env.VAPID_SUBJECT,
-  process.env.VAPID_PUBLIC_KEY,
-  process.env.VAPID_PRIVATE_KEY,
-);
+let vapidConfigured = false;
+
+const configureVapid = () => {
+  if (vapidConfigured) return;
+
+  const { VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY } = process.env;
+
+  if (!VAPID_SUBJECT || !VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
+    throw new Error("VAPID environment variables are missing.");
+  }
+
+  webpush.setVapidDetails(
+    VAPID_SUBJECT,
+    VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY,
+  );
+
+  vapidConfigured = true;
+};
 
 // --------------------------------------------------
 // SEND PUSH NOTIFICATION
@@ -24,13 +37,7 @@ export const sendPushNotification = async ({
   alarmType,
   minutesBefore,
 }) => {
-  if (
-    !process.env.VAPID_SUBJECT ||
-    !process.env.VAPID_PUBLIC_KEY ||
-    !process.env.VAPID_PRIVATE_KEY
-  ) {
-    throw new Error("VAPID environment variables are missing.");
-  }
+  configureVapid();
 
   const subscriptions = await PushSubscription.find({
     clerkUserId,

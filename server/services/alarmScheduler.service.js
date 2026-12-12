@@ -105,9 +105,25 @@ export const checkScheduledAlarms = async (sendNotification) => {
   isChecking = true;
 
   try {
+    const now = new Date();
+    const reminderWindowEnd = new Date(now.getTime() + 10 * 60 * 1000);
+
     const tasks = await Task.find({
       status: { $in: ["scheduled", "delayed"] },
-      $or: [{ scheduledAt: { $ne: null } }, { delayedUntil: { $ne: null } }],
+      $or: [
+        {
+          scheduledAt: {
+            $gt: now,
+            $lte: reminderWindowEnd,
+          },
+        },
+        {
+          delayedUntil: {
+            $gt: now,
+            $lte: reminderWindowEnd,
+          },
+        },
+      ],
     }).lean();
 
     for (const task of tasks) {
@@ -117,6 +133,7 @@ export const checkScheduledAlarms = async (sendNotification) => {
     }
   } catch (error) {
     console.error("Alarm scheduler error:", error.message);
+    throw error;
   } finally {
     isChecking = false;
   }
@@ -137,10 +154,14 @@ export const startAlarmScheduler = ({
 
   console.log("Alarm scheduler started.");
 
-  checkScheduledAlarms(sendNotification);
+  checkScheduledAlarms(sendNotification).catch((error) => {
+    console.error("Initial alarm check failed:", error.message);
+  });
 
   schedulerInterval = setInterval(() => {
-    checkScheduledAlarms(sendNotification);
+    checkScheduledAlarms(sendNotification).catch((error) => {
+      console.error("Scheduled alarm check failed:", error.message);
+    });
   }, intervalMs);
 };
 

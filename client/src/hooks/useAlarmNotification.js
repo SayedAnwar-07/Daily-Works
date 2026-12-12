@@ -15,6 +15,7 @@ export default function useAlarmNotification() {
   const [isRinging, setIsRinging] = useState(false);
   const [activeAlarm, setActiveAlarm] = useState(null);
   const [audioError, setAudioError] = useState(null);
+  const [audioReady, setAudioReady] = useState(false);
 
   const [soundEnabled, setSoundEnabled] = useState(() => {
     try {
@@ -152,6 +153,7 @@ export default function useAlarmNotification() {
 
       if (!mounted.current) return false;
 
+      setAudioReady(true);
       saveSoundPreference(true);
 
       const pendingAlarm = activeAlarmRef.current;
@@ -170,6 +172,7 @@ export default function useAlarmNotification() {
       console.error("Enable sound failed:", error);
 
       if (mounted.current) {
+        setAudioReady(false);
         saveSoundPreference(false);
         setAudioError(error.message || "Unable to enable alarm sound.");
       }
@@ -256,7 +259,7 @@ export default function useAlarmNotification() {
     isRinging,
     activeAlarm,
     audioError,
-    soundEnabled,
+    soundEnabled: soundEnabled && audioReady,
 
     enableSound,
     stopAlarm: handleStopAlarm,

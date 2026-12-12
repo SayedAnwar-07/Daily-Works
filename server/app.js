@@ -6,6 +6,9 @@ import rateLimit from "express-rate-limit";
 import { clerkMiddleware } from "@clerk/express";
 
 import connectDB from "./config/db.js";
+import { timingSafeEqual } from "node:crypto";
+import { checkScheduledAlarms } from "./services/alarmScheduler.service.js";
+import { sendPushNotification } from "./services/pushNotification.service.js";
 
 // Import API routes
 import userRouter from "./routes/user.route.js";
@@ -159,6 +162,53 @@ app.use(async (req, res, next) => {
     next();
   } catch (error) {
     next(error);
+  }
+});
+
+// ==================================================
+// EXTERNAL ALARM SCHEDULER
+// GET /api/cron/alarms
+// Called by cron-job.org once per minute.
+// ==================================================
+
+app.get("/api/cron/alarms", async (req, res, next) => {
+  try {
+    const expectedSecret = process.env.CRON_SECRET;
+    const authorization = req.get("authorization") || "";
+    const suppliedSecret = authorization.startsWith("Bearer ")
+      ? authorization.slice(7)
+      : "";
+
+    if (!expectedSecret) {
+      return res.status(503).json({
+        success: false,
+        message: "Alarm scheduler is not configured.",
+      });
+    }
+
+    const expectedBuffer = Buffer.from(expectedSecret);
+    const suppliedBuffer = Buffer.from(suppliedSecret);
+
+    const validSecret =
+      expectedBuffer.length === suppliedBuffer.length &&
+      timingSafeEqual(expectedBuffer, suppliedBuffer);
+
+    if (!validSecret) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized scheduler request.",
+      });
+    }
+
+    await checkScheduledAlarms(sendPushNotification);
+
+    return res.status(200).json({
+      success: true,
+      message: "Scheduled alarm check completed.",
+      checkedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    return next(error);
   }
 });
 

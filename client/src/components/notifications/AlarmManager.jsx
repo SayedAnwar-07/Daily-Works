@@ -5,12 +5,18 @@ import {
   VolumeX,
   Square,
   Clock3,
-  XCircle,
+  Bell,
+  ShieldCheck,
 } from "lucide-react";
 
+import { Switch } from "@/components/ui/switch";
+
 import useAlarmNotification from "@/hooks/useAlarmNotification";
+import usePushNotifications from "@/hooks/usePushNotifications";
 
 export default function AlarmManager() {
+  const push = usePushNotifications();
+
   const {
     isRinging,
     activeAlarm,
@@ -23,7 +29,6 @@ export default function AlarmManager() {
 
   const autoStopMinutes = Math.round(autoStopDuration / 60000);
 
-  // Shared responsive positioning
   const positionClasses = `
     fixed right-3 sm:right-5
     bottom-[calc(76px+env(safe-area-inset-bottom))]
@@ -32,77 +37,140 @@ export default function AlarmManager() {
     w-[min(360px,calc(100vw-1.5rem))]
   `;
 
-  // --------------------------------------------------
-  // SOUND SETUP
-  // --------------------------------------------------
+  // =========================================
+  // SOUND & NOTIFICATION SETUP
+  // =========================================
 
-  if (!activeAlarm && !soundEnabled) {
+  if (!activeAlarm && (!soundEnabled || !push.subscribed)) {
     return (
       <section
-        aria-label="Sound notification settings"
+        aria-label="Notification settings"
         className={`
           ${positionClasses}
-          rounded-2xl border border-[#e6e7de]
-          bg-white p-3.5
-          shadow-[0_12px_40px_rgba(0,0,0,0.13)]
+          overflow-hidden rounded-2xl
+          border border-border
+          bg-card text-card-foreground
+          shadow-[var(--shadow-card)]
           animate-in slide-in-from-bottom-3 fade-in duration-300
         `}
       >
-        <div className="flex items-center gap-3">
-          <div
-            className="
-            grid size-11 shrink-0 place-items-center
-            rounded-xl bg-[#eef0e2] text-[#647746]
-          "
-          >
-            <VolumeX size={20} />
+        {/* HEADER */}
+
+        <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-foreground">
+            <BellRing size={19} />
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-[#303128]">
-              Sound alerts are disabled
-            </p>
+            <h3 className="text-sm font-bold tracking-tight">
+              Notification Settings
+            </h3>
 
-            <p className="mt-0.5 text-xs leading-relaxed text-[#92958a]">
-              Enable sound to hear your task reminders.
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Manage your reminder preferences.
             </p>
           </div>
+
+          <ShieldCheck size={17} className="shrink-0 text-success" />
         </div>
 
-        <button
-          type="button"
-          onClick={enableSound}
-          className="
-            mt-3 flex min-h-11 w-full items-center
-            justify-center gap-2 rounded-xl
-            bg-[#647746] px-4 py-2.5
-            text-sm font-semibold text-white
-            shadow-sm transition-all duration-200
-            hover:bg-[#52643a]
-            active:scale-[0.98]
-            focus-visible:outline-none
-            focus-visible:ring-2 focus-visible:ring-[#B9F500]
-            focus-visible:ring-offset-2
-          "
-        >
-          <Volume2 size={17} />
-          Enable Sound Alerts
-        </button>
+        <div className="space-y-3 p-3.5">
+          {/* SOUND ALERTS */}
+
+          {!soundEnabled && (
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/40 p-3">
+              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-foreground">
+                <VolumeX size={19} />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">Sound Alerts</p>
+
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  Activate sound for your reminders.
+                </p>
+              </div>
+
+              <Switch
+                id="sound-alerts"
+                checked={soundEnabled}
+                onCheckedChange={(checked) => {
+                  if (checked) enableSound();
+                }}
+                aria-label="Activate sound alerts"
+              />
+            </div>
+          )}
+
+          {/* BROWSER NOTIFICATIONS */}
+
+          {!push.subscribed && (
+            <div className="rounded-xl border border-border bg-muted/40 p-3">
+              <div className="flex items-center gap-3">
+                <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-foreground">
+                  <Bell size={19} />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold">Browser Notifications</p>
+
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    Receive reminders even when Daily Works is closed.
+                  </p>
+                </div>
+              </div>
+
+              {push.error && (
+                <p className="mt-2 text-xs leading-relaxed text-destructive">
+                  {push.error}
+                </p>
+              )}
+
+              <button
+                type="button"
+                disabled={
+                  !push.supported ||
+                  push.loading ||
+                  push.permission === "denied"
+                }
+                onClick={push.enablePush}
+                className="
+                  mt-3 flex min-h-10 w-full items-center
+                  justify-center gap-2 rounded-xl
+                  bg-primary px-4 py-2
+                  text-sm font-semibold text-primary-foreground
+                  transition-all duration-200
+                  hover:bg-brand-hover
+                  active:scale-[0.98]
+                  disabled:cursor-not-allowed disabled:opacity-50
+                "
+              >
+                <Bell size={16} />
+
+                {push.loading
+                  ? "Enabling..."
+                  : push.permission === "denied"
+                    ? "Allow in Browser Settings"
+                    : "Enable Browser Notifications"}
+              </button>
+            </div>
+          )}
+        </div>
       </section>
     );
   }
 
-  // --------------------------------------------------
+  // =========================================
   // HIDE WHEN NO ACTIVE ALARM
-  // --------------------------------------------------
+  // =========================================
 
   if (!activeAlarm) {
     return null;
   }
 
-  // --------------------------------------------------
+  // =========================================
   // ACTIVE ALARM PANEL
-  // --------------------------------------------------
+  // =========================================
 
   return (
     <section
@@ -111,42 +179,36 @@ export default function AlarmManager() {
       className={`
         ${positionClasses}
         overflow-hidden rounded-2xl
-        border border-[#e6e7de]
-        bg-white
-        shadow-[0_16px_50px_rgba(0,0,0,0.16)]
+        border border-border
+        bg-card text-card-foreground
+        shadow-[var(--shadow-card)]
         animate-in slide-in-from-bottom-3
         fade-in duration-300
       `}
     >
       {/* HEADER */}
 
-      <div
-        className="
-        flex items-center gap-3
-        border-b border-[#eeeeea]
-        bg-[#fafbf7] px-4 py-3.5
-      "
-      >
+      <div className="flex items-center gap-3 border-b border-border bg-muted/40 px-4 py-3.5">
         <div
           className={`
-          grid size-11 shrink-0 place-items-center
-          rounded-xl transition-colors duration-300
-          ${
-            isRinging
-              ? "animate-pulse bg-[#647746] text-white"
-              : "bg-[#eef0e2] text-[#647746]"
-          }
-        `}
+            grid size-11 shrink-0 place-items-center
+            rounded-xl transition-colors duration-300
+            ${
+              isRinging
+                ? "animate-pulse bg-primary text-primary-foreground"
+                : "bg-primary/15 text-foreground"
+            }
+          `}
         >
           {isRinging ? <BellRing size={21} /> : <AlarmClock size={21} />}
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-[#303128]">
+          <p className="text-sm font-bold">
             {isRinging ? "Your alarm is ringing!" : "Task Reminder"}
           </p>
 
-          <p className="mt-0.5 text-xs text-[#92958a]">
+          <p className="mt-0.5 text-xs text-muted-foreground">
             {isRinging
               ? "Your scheduled reminder is active."
               : "Your task reminder needs attention."}
@@ -154,14 +216,8 @@ export default function AlarmManager() {
         </div>
 
         {isRinging && (
-          <span
-            className="
-            flex shrink-0 items-center gap-1.5
-            rounded-full bg-red-50 px-2.5 py-1
-            text-[10px] font-bold text-red-600
-          "
-          >
-            <span className="size-1.5 animate-pulse rounded-full bg-red-500" />
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-[10px] font-bold text-destructive">
+            <span className="size-1.5 animate-pulse rounded-full bg-destructive" />
             RINGING
           </span>
         )}
@@ -170,23 +226,13 @@ export default function AlarmManager() {
       {/* TASK INFORMATION */}
 
       <div className="p-4">
-        <div
-          className="
-          rounded-xl border border-[#eeeeea]
-          bg-[#fafbf7] p-3
-        "
-        >
-          <p className="wrap-break-word text-sm font-bold leading-relaxed text-[#303128]">
+        <div className="rounded-xl border border-border bg-muted/40 p-3">
+          <p className="wrap-break-word text-sm font-bold leading-relaxed">
             {activeAlarm.title || "Upcoming task"}
           </p>
 
           {activeAlarm.body && (
-            <p
-              className="
-              mt-1.5 wrap-break-word text-xs
-              leading-relaxed text-[#777b6a]
-            "
-            >
+            <p className="mt-1.5 wrap-break-word text-xs leading-relaxed text-muted-foreground">
               {activeAlarm.body}
             </p>
           )}
@@ -195,29 +241,18 @@ export default function AlarmManager() {
         {/* AUDIO ERROR */}
 
         {audioError && (
-          <div
-            className="
-            mt-3 rounded-xl border border-amber-200
-            bg-amber-50 p-3
-          "
-          >
+          <div className="mt-3 rounded-xl border border-warning/30 bg-warning/10 p-3">
             <div className="flex items-start gap-2">
-              <VolumeX size={16} className="mt-0.5 shrink-0 text-amber-700" />
+              <VolumeX size={16} className="mt-0.5 shrink-0 text-warning" />
 
-              <p className="text-xs leading-relaxed text-amber-800">
-                {audioError}
-              </p>
+              <p className="text-xs leading-relaxed">{audioError}</p>
             </div>
 
             {!isRinging && (
               <button
                 type="button"
                 onClick={enableSound}
-                className="
-                  mt-2 flex min-h-9 items-center gap-2
-                  text-xs font-bold text-[#647746]
-                  hover:text-[#52643a]
-                "
+                className="mt-2 flex min-h-9 items-center gap-2 text-xs font-bold text-brand hover:text-brand-hover"
               >
                 <Volume2 size={15} />
                 Enable sound and retry
@@ -228,21 +263,11 @@ export default function AlarmManager() {
 
         {/* STATUS INFORMATION */}
 
-        <div
-          className="
-          mt-3 flex flex-wrap items-center
-          justify-between gap-2
-        "
-        >
-          <span
-            className="
-            flex items-center gap-1.5
-            text-xs font-medium text-[#777b6a]
-          "
-          >
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             {isRinging ? (
               <>
-                <Volume2 size={14} className="text-[#647746]" />
+                <Volume2 size={14} className="text-success" />
                 Sound playing
               </>
             ) : (
@@ -253,12 +278,7 @@ export default function AlarmManager() {
             )}
           </span>
 
-          <span
-            className="
-            flex items-center gap-1.5
-            text-xs text-[#92958a]
-          "
-          >
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Clock3 size={13} />
             Auto-stop: {autoStopMinutes} min
           </span>
@@ -272,14 +292,16 @@ export default function AlarmManager() {
           className="
             mt-4 flex min-h-11 w-full
             items-center justify-center gap-2
-            rounded-xl bg-[#647746]
-            px-4 py-3 text-sm font-bold text-white
+            rounded-xl bg-primary
+            px-4 py-3 text-sm font-bold
+            text-primary-foreground
             shadow-sm transition-all duration-200
-            hover:bg-[#52643a]
+            hover:bg-brand-hover
             active:scale-[0.98]
             focus-visible:outline-none
-            focus-visible:ring-2 focus-visible:ring-[#B9F500]
+            focus-visible:ring-2 focus-visible:ring-ring
             focus-visible:ring-offset-2
+            focus-visible:ring-offset-card
           "
         >
           <Square size={14} fill="currentColor" />

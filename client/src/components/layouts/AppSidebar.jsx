@@ -11,7 +11,7 @@ export default function AppSidebar({ user }) {
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
       {/* BRAND */}
-      <div className="flex h-[72px] shrink-0 items-center gap-3 border-b border-sidebar-border px-5">
+      <div className="flex h-18 shrink-0 items-center gap-3 border-b border-sidebar-border px-5">
         <img
           src={logo}
           alt=""

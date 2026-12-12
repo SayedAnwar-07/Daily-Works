@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Plus } from "lucide-react";
+import { CalendarDays, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const getGreeting = () => {
@@ -48,27 +48,31 @@ const shimmerCss = `
 `;
 
 export default function WelcomeSection({ user, onNewTask }) {
-  const today = useMemo(() => {
-    return new Date().toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    });
-  }, []);
+  const today = useMemo(
+    () =>
+      new Date().toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }),
+    [],
+  );
 
   return (
     <>
       <style>{shimmerCss}</style>
 
       <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-        <div className="min-w-0 hidden lg:block">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            {today}
-          </p>
+        {/* LEFT: greeting block (desktop only) */}
+        <div className="hidden min-w-0 lg:block">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <CalendarDays size={15} strokeWidth={1.75} />
+            <time>{today}</time>
+          </div>
 
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {getGreeting()}, {user?.firstName || "there"}!
+          <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-foreground">
+            {getGreeting()}, {user?.firstName || "there"}
           </h1>
         </div>
 

@@ -536,6 +536,12 @@ export const delayTask = async (req, res, next) => {
     task.status = "delayed";
     task.delayedUntil = delayedUntil;
 
+    // A new delayed time is a new reminder schedule.
+    if (task.alarmSettings) {
+      task.alarmSettings.tenMinutes.sentAt = null;
+      task.alarmSettings.fiveMinutes.sentAt = null;
+    }
+
     await task.save();
 
     return res.status(200).json({
