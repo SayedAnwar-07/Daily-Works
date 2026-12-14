@@ -8,9 +8,21 @@ import { useEffect, useId, useRef, useState } from "react";
  *  - duration   (ms)  time to reach 100%        default 3200
  *  - label      text under the wordmark          default "Preparing your workspace"
  *  - onComplete callback fired once at 100%
+ *
+ * Responsive note:
+ * The SVG viewBox is cropped tightly around the wordmark (480 units wide,
+ * not 640). The old 640-wide viewBox left ~36% empty space on both sides
+ * of "FOCUS", so on a phone the letters only rendered at ~55px even
+ * though the SVG itself was full-width. Changing font-size inside the
+ * SVG cannot fix that, because SVG text scales with the viewBox.
+ *
+ * Desktop is unchanged: the mark is capped at 420px, and 420/480 is the
+ * same scale as the old 560/640, so the wordmark renders at exactly the
+ * same size as before. On mobile the mark takes the full container
+ * width, so "FOCUS" fills ~85% of the progress-bar width instead of ~62%.
  */
 
-const W = 640;
+const W = 480;
 const H = 120;
 const PERIOD = 160;
 
@@ -160,11 +172,15 @@ export default function FocusLoader({
           --fl-muted: #8a8f7a;
           --fl-track: #23261a;
 
+          box-sizing: border-box;
+          width: 100%;
           min-height: 100vh;
+          min-height: 100dvh;
           display: flex;
           align-items: center;
           justify-content: center;
           padding: 24px;
+          overflow-x: clip;
           background: var(--fl-bg);
           font-family: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
         }
@@ -176,11 +192,17 @@ export default function FocusLoader({
           gap: 28px;
         }
 
+        /*
+          Desktop cap 420px keeps the exact old desktop size
+          (420/480 = 560/640). Below ~460px viewport the mark is
+          full container width, so the wordmark stays big on mobile.
+        */
         .fl-mark {
-          width: 100%;
+          width: min(420px, 100%);
           height: auto;
           display: block;
-          overflow: hidden;
+          margin-inline: auto;
+          overflow: visible;
         }
 
         .fl-glyph {
@@ -188,48 +210,6 @@ export default function FocusLoader({
           font-size: 104px;
           font-weight: 900;
           letter-spacing: 12px;
-        }
-
-        /* Mobile enhancement */
-        @media (max-width: 640px) {
-          .fl-stack {
-            width: min(560px, 100%);
-            gap: 24px;
-          }
-
-          .fl-mark {
-            width: 100%;
-            min-width: 0;
-          }
-
-          .fl-glyph {
-            font-size: 112px;
-            font-weight: 900;
-            letter-spacing: 10px;
-          }
-
-          .fl-row {
-            font-size: 14px;
-            font-weight: 600;
-          }
-
-          .fl-pct {
-            font-size: 15px;
-            font-weight: 800;
-          }
-        }
-
-        /* Smaller mobile screens */
-        @media (max-width: 380px) {
-          .fl-stack {
-            width: 100%;
-          }
-
-          .fl-glyph {
-            font-size: 108px;
-            font-weight: 900;
-            letter-spacing: 8px;
-          }
         }
 
         .fl-ghost { fill: var(--fl-ghost); }
@@ -252,7 +232,7 @@ export default function FocusLoader({
 
         @keyframes fl-shimmer-sweep {
           0%        { transform: translateX(-260px) skewX(-20deg); }
-          60%, 100% { transform: translateX(760px) skewX(-20deg); }
+          60%, 100% { transform: translateX(620px) skewX(-20deg); }
         }
 
         .fl-meta { display: flex; flex-direction: column; gap: 12px; }
@@ -285,6 +265,25 @@ export default function FocusLoader({
           font-variant-numeric: tabular-nums;
           color: var(--fl-ink);
           font-weight: 600;
+        }
+
+        /* Mobile: tighter padding + gap, larger meta text.
+           No font-size change on .fl-glyph here on purpose:
+           SVG text scales with the viewBox, so the tight 480-wide
+           viewBox above is what makes FOCUS big on phones. */
+        @media (max-width: 640px) {
+          .fl-root { padding: 20px; }
+          .fl-stack { gap: 22px; }
+
+          .fl-row {
+            font-size: 14px;
+            font-weight: 600;
+          }
+
+          .fl-pct {
+            font-size: 15px;
+            font-weight: 800;
+          }
         }
 
         @media (prefers-reduced-motion: reduce) {
