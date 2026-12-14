@@ -63,7 +63,15 @@ export default function WelcomeSection({ user, onNewTask }) {
     <>
       <style>{shimmerCss}</style>
 
-      <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+      {/*
+        Desktop only. On phone + tablet this whole section is
+        display:none, so it takes no space and adds no gap in the
+        parent layout. (Before, the section itself still rendered
+        with both children hidden, leaving an empty block that the
+        parent's gap turned into extra space above the search bar.)
+        The floating button below is fixed, so it never affects layout.
+      */}
+      <section className="hidden justify-between gap-5 lg:flex lg:items-center">
         {/* LEFT: greeting block (desktop only) */}
         <div className="hidden min-w-0 lg:block">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">

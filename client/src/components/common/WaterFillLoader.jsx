@@ -202,7 +202,7 @@ export default function FocusLoader({
           height: auto;
           display: block;
           margin-inline: auto;
-          overflow: visible;
+          overflow: hidden;
         }
 
         .fl-glyph {
